@@ -29,7 +29,6 @@ export interface TooltipProps {
 interface TooltipGeometry {
   top: number;
   left: number;
-  width: number;
   rise: number;
   placement: TooltipPlacement;
 }
@@ -115,7 +114,8 @@ export function Tooltip({
 
     const place = () => {
       const target = trigger.getBoundingClientRect();
-      const width = Math.min(tooltip.offsetWidth, window.innerWidth - 16);
+      // 气泡宽度由内容自适应（不再钉死测量宽度，避免 TaskStatus 等入场动画后内容溢出）。
+      const width = tooltip.offsetWidth;
       const height = tooltip.offsetHeight;
       let top = 0;
       let left = 0;
@@ -139,7 +139,6 @@ export function Tooltip({
       setGeometry({
         top: Math.max(8, Math.min(top, window.innerHeight - height - 8)),
         left: Math.max(8, Math.min(left, window.innerWidth - width - 8)),
-        width,
         rise,
         placement,
       });
@@ -198,7 +197,6 @@ export function Tooltip({
               {
                 top: geometry?.top ?? 0,
                 left: geometry?.left ?? 0,
-                width: geometry?.width,
                 maxWidth: `${maxWidth}px`,
                 visibility: phase === 'measuring' ? 'hidden' : 'visible',
                 '--fui-tooltip-rise': `${geometry?.rise ?? 16}px`,
@@ -212,3 +210,4 @@ export function Tooltip({
     </>
   );
 }
+
