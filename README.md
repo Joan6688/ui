@@ -258,7 +258,7 @@ rollup.config.mjs
 
 ```
 [emoji] clean: 83 files scanned, no emoji found
-[pack] ESM + CJS exports ok (21 components)
+[pack] ESM + CJS exports ok (22 components)
 [pack] per-component CSS ok (4 files checked)
 [pack] Button-only bundle: 1.2 kB (minified, React external)
 [pack] package version 0.1.0, sideEffects ["**/*.css"]
