@@ -1,22 +1,68 @@
 {
   "name": "flood-control-ui",
-  "private": true,
-  "version": "0.0.1",
+  "version": "0.1.0",
+  "description": "React 19 + TypeScript component library for the Huangqian reservoir forecast platform",
+  "license": "MIT",
   "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "main": "./dist/cjs/index.cjs",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/esm/index.js",
+      "require": "./dist/cjs/index.cjs"
+    },
+    "./components/*": {
+      "types": "./dist/types/components/*/index.d.ts",
+      "import": "./dist/esm/components/*/index.js",
+      "require": "./dist/cjs/components/*/index.cjs"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./styles/base.css": "./dist/styles/base.css",
+    "./styles/*.css": "./dist/styles/*.css",
+    "./package.json": "./package.json"
+  },
+  "peerDependencies": {
+    "react": ">=19.0.0",
+    "react-dom": ">=19.0.0"
+  },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
-    "type-check": "vue-tsc --noEmit"
-  },
-  "dependencies": {
-    "vue": "^3.4.21"
+    "clean": "node scripts/clean.mjs",
+    "build": "npm run clean && npm run build:js && npm run build:types && npm run build:styles",
+    "build:js": "rollup -c",
+    "build:types": "tsc -p tsconfig.build.json",
+    "build:styles": "node scripts/build-styles.mjs",
+    "build:demo": "vite build --outDir demo-dist",
+    "typecheck": "tsc --noEmit",
+    "check:emoji": "node scripts/check-no-emoji.mjs",
+    "test:pack": "npm run check:emoji && node scripts/test-package.mjs",
+    "prepublishOnly": "npm run build && npm run test:pack",
+    "preview": "vite preview"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
-    "@vitejs/plugin-vue": "^5.0.4",
-    "typescript": "^6.0.3",
-    "vite": "^5.2.0",
-    "vue-tsc": "^3.3.14"
+    "@rollup/plugin-node-resolve": "^16.0.1",
+    "@types/node": "^24.10.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.0.4",
+    "autoprefixer": "^10.4.21",
+    "cssnano": "^7.1.1",
+    "esbuild": "^0.25.10",
+    "postcss": "^8.5.6",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "rollup": "^4.52.0",
+    "rollup-plugin-esbuild": "^6.2.1",
+    "typescript": "^5.9.3",
+    "vite": "^7.1.9"
   }
 }

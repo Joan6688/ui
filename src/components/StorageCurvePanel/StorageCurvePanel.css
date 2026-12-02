@@ -1,0 +1,34 @@
+.fui-curve {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.fui-curve__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.fui-curve__year {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.fui-curve__year-label {
+  color: var(--fui-text-3);
+  font-size: 12px;
+}
+
+.fui-curve__year .fui-date-picker {
+  width: 118px;
+  min-width: 0;
+}
+
+.fui-curve__note {
+  color: var(--fui-text-3);
+  font-size: 11px;
+}

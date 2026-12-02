@@ -1,0 +1,115 @@
+.fui-modal__mask {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  box-sizing: border-box;
+  background: var(--fui-overlay);
+  backdrop-filter: blur(2px);
+  animation: fui-modal-fade 160ms var(--fui-ease);
+}
+
+@keyframes fui-modal-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.fui-modal__panel {
+  display: flex;
+  flex-direction: column;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 48px);
+  box-sizing: border-box;
+  border: 1px solid var(--fui-border);
+  border-radius: var(--fui-radius-lg);
+  background: var(--fui-surface);
+  box-shadow: var(--fui-shadow-lg);
+  font-family: var(--fui-font-sans);
+  outline: none;
+  animation: fui-modal-in 180ms var(--fui-ease);
+}
+
+@keyframes fui-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.fui-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--fui-border);
+  flex-shrink: 0;
+}
+
+.fui-modal__title {
+  color: var(--fui-text);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.fui-modal__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-right: -4px;
+  padding: 0;
+  border: none;
+  border-radius: var(--fui-radius-sm);
+  background: transparent;
+  color: var(--fui-text-3);
+  cursor: pointer;
+  transition:
+    background-color var(--fui-duration) var(--fui-ease),
+    color var(--fui-duration) var(--fui-ease);
+}
+
+.fui-modal__close:hover {
+  background: var(--fui-surface-3);
+  color: var(--fui-text);
+}
+
+.fui-modal__close:focus-visible {
+  outline: 2px solid var(--fui-brand);
+  outline-offset: 1px;
+}
+
+.fui-modal__body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.fui-modal__body.is-padded {
+  padding: 20px;
+}
+
+.fui-modal__footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--fui-border);
+  background: var(--fui-surface-2);
+  border-radius: 0 0 var(--fui-radius-lg) var(--fui-radius-lg);
+  flex-shrink: 0;
+}

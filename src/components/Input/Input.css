@@ -1,0 +1,117 @@
+.fui-input {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--fui-control-md);
+  padding: 0 10px;
+  box-sizing: border-box;
+  border: 1px solid var(--fui-border-strong);
+  border-radius: var(--fui-radius-sm);
+  background: var(--fui-surface);
+  font-family: var(--fui-font-sans);
+  transition:
+    border-color var(--fui-duration) var(--fui-ease),
+    box-shadow var(--fui-duration) var(--fui-ease),
+    background-color var(--fui-duration) var(--fui-ease);
+}
+
+.fui-input:hover:not(.is-disabled) {
+  border-color: var(--fui-border-hover);
+}
+
+.fui-input:focus-within {
+  border-color: var(--fui-brand);
+  box-shadow: 0 0 0 3px var(--fui-brand-ring);
+}
+
+.fui-input.is-invalid {
+  border-color: var(--fui-danger);
+}
+
+.fui-input.is-invalid:focus-within {
+  box-shadow: 0 0 0 3px rgba(255, 100, 100, 0.2);
+}
+
+.fui-input.is-disabled {
+  background: var(--fui-surface-2);
+  opacity: 0.65;
+}
+
+.fui-input--sm {
+  height: var(--fui-control-sm);
+  padding: 0 8px;
+  border-radius: var(--fui-radius-xs);
+}
+
+.fui-input--lg {
+  height: var(--fui-control-lg);
+  padding: 0 12px;
+  border-radius: 10px;
+}
+
+.fui-input__field {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--fui-text);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.fui-input--sm .fui-input__field {
+  font-size: 12px;
+}
+
+.fui-input--lg .fui-input__field {
+  font-size: 14px;
+}
+
+.fui-input__field::placeholder {
+  color: var(--fui-text-3);
+}
+
+.fui-input__field:disabled {
+  cursor: not-allowed;
+}
+
+.fui-input__unit {
+  flex-shrink: 0;
+  padding-left: 8px;
+  border-left: 1px solid var(--fui-border);
+  color: var(--fui-text-3);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.fui-input__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--fui-text-3);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    color var(--fui-duration) var(--fui-ease),
+    background-color var(--fui-duration) var(--fui-ease);
+}
+
+.fui-input__action:hover {
+  background: var(--fui-surface-3);
+  color: var(--fui-text);
+}
+
+.fui-input__action:focus-visible {
+  outline: 2px solid var(--fui-brand);
+  outline-offset: 1px;
+}

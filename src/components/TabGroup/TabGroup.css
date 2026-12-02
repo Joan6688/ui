@@ -1,0 +1,52 @@
+.fui-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  box-sizing: border-box;
+  border: 1px solid var(--fui-border);
+  border-radius: 10px;
+  background: var(--fui-surface-3);
+  font-family: var(--fui-font-sans);
+}
+
+.fui-tabs__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--fui-text-3);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--fui-duration) var(--fui-ease),
+    color var(--fui-duration) var(--fui-ease),
+    box-shadow var(--fui-duration) var(--fui-ease);
+}
+
+.fui-tabs__tab:hover:not(.is-active) {
+  color: var(--fui-text);
+}
+
+.fui-tabs__tab:focus-visible {
+  outline: 2px solid var(--fui-brand);
+  outline-offset: 1px;
+}
+
+.fui-tabs__tab.is-active {
+  background: var(--fui-brand-soft);
+  color: var(--fui-brand);
+  box-shadow: inset 0 0 0 1px rgba(0, 212, 255, 0.22);
+}
+
+.fui-tabs__icon {
+  display: inline-flex;
+  font-size: 13px;
+}

@@ -1,0 +1,65 @@
+.fui-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  font-family: var(--fui-font-sans);
+}
+
+.fui-progress__track {
+  position: relative;
+  flex: 1;
+  height: 6px;
+  border-radius: var(--fui-radius-full);
+  background: var(--fui-surface-3);
+  cursor: pointer;
+  outline: none;
+  touch-action: none;
+}
+
+.fui-progress__track:focus-visible {
+  box-shadow: 0 0 0 3px var(--fui-brand-ring);
+}
+
+.fui-progress__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--fui-brand);
+}
+
+.fui-progress__handle {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--fui-brand);
+  border-radius: var(--fui-radius-full);
+  background: var(--fui-surface);
+  box-shadow: var(--fui-shadow-xs);
+  transform: translate(-50%, -50%) scale(0.85);
+  transition: transform var(--fui-duration) var(--fui-ease);
+}
+
+.fui-progress__track:hover .fui-progress__handle,
+.fui-progress__track.is-dragging .fui-progress__handle,
+.fui-progress__track:focus-visible .fui-progress__handle {
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.fui-progress__value {
+  min-width: 38px;
+  color: var(--fui-text-2);
+  font-family: var(--fui-font-mono);
+  font-size: 12px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.fui-progress.is-disabled {
+  opacity: 0.5;
+}
+
+.fui-progress.is-disabled .fui-progress__track {
+  cursor: not-allowed;
+}

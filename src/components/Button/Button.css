@@ -1,0 +1,247 @@
+.fui-button {
+  --fui-button-accent: var(--fui-brand);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  border-radius: var(--fui-radius-sm);
+  font-family: var(--fui-font-sans);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--fui-duration) var(--fui-ease),
+    border-color var(--fui-duration) var(--fui-ease),
+    color var(--fui-duration) var(--fui-ease),
+    box-shadow var(--fui-duration) var(--fui-ease);
+}
+
+.fui-button:focus-visible {
+  outline: 2px solid var(--fui-brand);
+  outline-offset: 2px;
+}
+
+.fui-button--sm {
+  height: var(--fui-control-sm);
+  padding: 0 10px;
+  border-radius: var(--fui-radius-xs);
+  font-size: 12px;
+}
+
+.fui-button--md {
+  height: var(--fui-control-md);
+  padding: 0 14px;
+  font-size: 13px;
+}
+
+.fui-button--lg {
+  height: var(--fui-control-lg);
+  padding: 0 20px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+.fui-button--block {
+  width: 100%;
+}
+
+.fui-button__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fui-button__icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+.fui-button:not(.fui-button--circle):not(.fui-button--checkbox).fui-button--primary {
+  background: var(--fui-brand);
+  color: var(--fui-text-inverse);
+  box-shadow: var(--fui-shadow-xs);
+}
+
+.fui-button:not(.fui-button--circle):not(.fui-button--checkbox).fui-button--primary:hover:not(:disabled) {
+  background: var(--fui-brand-hover);
+}
+
+.fui-button:not(.fui-button--circle):not(.fui-button--checkbox).fui-button--primary:active:not(:disabled) {
+  background: var(--fui-brand-active);
+}
+
+.fui-button:not(.fui-button--circle):not(.fui-button--checkbox).fui-button--secondary {
+  background: var(--fui-surface);
+  border-color: var(--fui-border-strong);
+  color: var(--fui-text);
+  box-shadow: var(--fui-shadow-xs);
+}
+
+.fui-button:not(.fui-button--circle):not(.fui-button--checkbox).fui-button--secondary:hover:not(:disabled) {
+  background: var(--fui-surface-2);
+  border-color: var(--fui-border-hover);
+}
+
+.fui-button:not(.fui-button--circle):not(.fui-button--checkbox).fui-button--success {
+  background: var(--fui-success);
+  color: var(--fui-text-inverse);
+  box-shadow: var(--fui-shadow-xs);
+}
+
+.fui-button:not(.fui-button--circle):not(.fui-button--checkbox).fui-button--success:hover:not(:disabled) {
+  background: var(--fui-success-hover);
+}
+
+.fui-button:not(.fui-button--circle):not(.fui-button--checkbox).fui-button--warning {
+  background: var(--fui-warning);
+  color: var(--fui-text-inverse);
+  box-shadow: var(--fui-shadow-xs);
+}
+
+.fui-button:not(.fui-button--circle):not(.fui-button--checkbox).fui-button--warning:hover:not(:disabled) {
+  background: var(--fui-warning-hover);
+}
+
+.fui-button:not(.fui-button--circle):not(.fui-button--checkbox).fui-button--danger {
+  background: var(--fui-danger);
+  color: var(--fui-text-inverse);
+  box-shadow: var(--fui-shadow-xs);
+}
+
+.fui-button:not(.fui-button--circle):not(.fui-button--checkbox).fui-button--danger:hover:not(:disabled) {
+  background: var(--fui-danger-hover);
+}
+
+.fui-button:not(.fui-button--circle):not(.fui-button--checkbox).fui-button--ghost {
+  background: transparent;
+  color: var(--fui-text-2);
+}
+
+.fui-button:not(.fui-button--circle):not(.fui-button--checkbox).fui-button--ghost:hover:not(:disabled) {
+  background: var(--fui-surface-3);
+  color: var(--fui-text);
+}
+
+.fui-button:not(.fui-button--circle):not(.fui-button--checkbox).fui-button--danger-ghost {
+  background: transparent;
+  color: var(--fui-danger);
+}
+
+.fui-button:not(.fui-button--circle):not(.fui-button--checkbox).fui-button--danger-ghost:hover:not(:disabled) {
+  background: var(--fui-danger-soft);
+  color: var(--fui-danger);
+}
+
+.fui-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.fui-button--checkbox {
+  height: 32px;
+  padding: 0 10px;
+  gap: 8px;
+  background: var(--fui-surface);
+  border-color: var(--fui-border-strong);
+  color: var(--fui-text-2);
+}
+
+.fui-button--checkbox.fui-button--lg {
+  height: 38px;
+}
+
+.fui-button--checkbox.fui-button--sm {
+  height: 28px;
+}
+
+.fui-button--checkbox:hover:not(:disabled) {
+  border-color: var(--fui-border-hover);
+  color: var(--fui-text);
+}
+
+.fui-button--checkbox.is-pressed {
+  background: var(--fui-brand-soft);
+  border-color: var(--fui-brand);
+  color: var(--fui-brand);
+}
+
+.fui-button__check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  border: 1px solid var(--fui-border-strong);
+  border-radius: 4px;
+  background: var(--fui-surface);
+  color: var(--fui-text-inverse);
+  transition:
+    background-color var(--fui-duration) var(--fui-ease),
+    border-color var(--fui-duration) var(--fui-ease);
+}
+
+.fui-button.is-pressed .fui-button__check {
+  background: var(--fui-brand);
+  border-color: var(--fui-brand);
+}
+
+.fui-button--circle {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1.5px solid var(--fui-border-strong);
+  border-radius: var(--fui-radius-full);
+  background: transparent;
+}
+
+.fui-button--circle::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: var(--fui-radius-full);
+  background: var(--fui-border-strong);
+  transition:
+    background-color var(--fui-duration) var(--fui-ease),
+    transform var(--fui-duration) var(--fui-ease);
+}
+
+.fui-button--circle:hover:not(:disabled) {
+  border-color: var(--fui-button-accent);
+}
+
+.fui-button--circle:hover:not(:disabled)::after {
+  background: var(--fui-button-accent);
+}
+
+.fui-button--circle.is-pressed {
+  border-color: var(--fui-button-accent);
+  background: transparent;
+}
+
+.fui-button--circle.is-pressed::after {
+  background: var(--fui-button-accent);
+  transform: scale(1.15);
+}
+
+.fui-button--circle.fui-button--success {
+  --fui-button-accent: var(--fui-success);
+}
+
+.fui-button--circle.fui-button--warning {
+  --fui-button-accent: var(--fui-warning);
+}
+
+.fui-button--circle.fui-button--danger {
+  --fui-button-accent: var(--fui-danger);
+}
+
+.fui-button--circle.fui-button--secondary,
+.fui-button--circle.fui-button--ghost {
+  --fui-button-accent: var(--fui-text-2);
+}

@@ -1,0 +1,95 @@
+.fui-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 64px;
+  padding: 0 24px;
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--fui-border);
+  background: var(--fui-surface);
+  font-family: var(--fui-font-sans);
+}
+
+.fui-titlebar__left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.fui-titlebar__back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  margin-left: -6px;
+  border: 1px solid transparent;
+  border-radius: var(--fui-radius-sm);
+  background: transparent;
+  color: var(--fui-text-2);
+  cursor: pointer;
+  transition:
+    background-color var(--fui-duration) var(--fui-ease),
+    color var(--fui-duration) var(--fui-ease);
+}
+
+.fui-titlebar__back:hover {
+  background: var(--fui-surface-3);
+  color: var(--fui-text);
+}
+
+.fui-titlebar__back:focus-visible {
+  outline: 2px solid var(--fui-brand);
+  outline-offset: 1px;
+}
+
+.fui-titlebar__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--fui-radius-sm);
+  background: var(--fui-brand-soft);
+  color: var(--fui-brand);
+  flex-shrink: 0;
+}
+
+.fui-titlebar__icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.fui-titlebar__text {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+.fui-titlebar__title {
+  color: var(--fui-text);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fui-titlebar__subtitle {
+  color: var(--fui-text-3);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fui-titlebar__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}

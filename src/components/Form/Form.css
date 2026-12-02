@@ -1,0 +1,7 @@
+.fui-form {
+  display: grid;
+  grid-template-columns: repeat(var(--fui-form-cols), minmax(0, 1fr));
+  gap: var(--fui-form-gap);
+  width: 100%;
+  font-family: var(--fui-font-sans);
+}

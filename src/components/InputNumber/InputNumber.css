@@ -1,0 +1,96 @@
+.fui-number {
+  display: inline-flex;
+  align-items: center;
+  height: var(--fui-control-md);
+  box-sizing: border-box;
+  border: 1px solid var(--fui-border-strong);
+  border-radius: var(--fui-radius-sm);
+  background: var(--fui-surface);
+  font-family: var(--fui-font-sans);
+  overflow: hidden;
+  transition:
+    border-color var(--fui-duration) var(--fui-ease),
+    box-shadow var(--fui-duration) var(--fui-ease);
+}
+
+.fui-number:hover:not(.is-disabled) {
+  border-color: var(--fui-border-hover);
+}
+
+.fui-number:focus-within {
+  border-color: var(--fui-brand);
+  box-shadow: 0 0 0 3px var(--fui-brand-ring);
+}
+
+.fui-number.is-disabled {
+  background: var(--fui-surface-2);
+  opacity: 0.65;
+}
+
+.fui-number--sm {
+  height: var(--fui-control-sm);
+}
+
+.fui-number--lg {
+  height: var(--fui-control-lg);
+}
+
+.fui-number__step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--fui-text-3);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background-color var(--fui-duration) var(--fui-ease),
+    color var(--fui-duration) var(--fui-ease);
+}
+
+.fui-number__step:hover:not(:disabled) {
+  background: var(--fui-surface-3);
+  color: var(--fui-text);
+}
+
+.fui-number__step:focus-visible {
+  outline: 2px solid var(--fui-brand);
+  outline-offset: -2px;
+}
+
+.fui-number__step:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.fui-number__field {
+  width: 64px;
+  height: 100%;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--fui-text);
+  font-family: var(--fui-font-mono);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.fui-number__field::placeholder {
+  color: var(--fui-text-3);
+  font-family: var(--fui-font-sans);
+}
+
+.fui-number__unit {
+  flex-shrink: 0;
+  padding: 0 2px 0 6px;
+  border-left: 1px solid var(--fui-border);
+  color: var(--fui-text-3);
+  font-size: 11px;
+  line-height: 16px;
+}

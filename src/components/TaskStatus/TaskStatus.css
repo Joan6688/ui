@@ -1,0 +1,196 @@
+@property --fui-status-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.fui-status {
+  --fui-status-height: 32px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--fui-status-height);
+  min-width: var(--fui-status-height);
+  font-family: var(--fui-font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  vertical-align: middle;
+  transition:
+    width 320ms var(--fui-ease),
+    opacity 260ms var(--fui-ease),
+    transform 320ms var(--fui-ease);
+}
+
+.fui-status[data-phase="circle"] {
+  animation: fui-status-pop 220ms cubic-bezier(0.22, 0.9, 0.3, 1.12) both;
+}
+
+.fui-status[data-phase="expanding"],
+.fui-status[data-phase="visible"] {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.fui-status[data-phase="collapsing"] {
+  opacity: 0;
+  transform: scale(0.82);
+  transition:
+    width 480ms cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 220ms var(--fui-ease) 120ms,
+    transform 360ms var(--fui-ease);
+}
+
+@keyframes fui-status-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.22);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.fui-status__surface,
+.fui-status__ring {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: var(--fui-status-width);
+  border-radius: 999px;
+  transform: translateX(-50%);
+  transition: width 540ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.fui-status__surface {
+  z-index: 0;
+  background: var(--fui-surface-2);
+}
+
+.fui-status[data-state="loading"] .fui-status__surface {
+  box-shadow: inset 0 0 0 1px rgba(255, 176, 32, 0.16);
+}
+
+.fui-status__ring {
+  z-index: 2;
+  padding: 2px;
+  opacity: 0;
+  transition:
+    width 540ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms var(--fui-ease);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+.fui-status__ring--loading {
+  background: conic-gradient(
+    from var(--fui-status-angle),
+    transparent 0deg 170deg,
+    #ff8a00 225deg,
+    #ffd166 300deg,
+    transparent 340deg
+  );
+  animation: fui-status-spin 1.65s linear infinite;
+  filter: drop-shadow(0 0 4px rgba(255, 176, 32, 0.5));
+}
+
+.fui-status__ring--static {
+  background: transparent;
+}
+
+.fui-status__ring--static.is-success {
+  background: var(--fui-success);
+  filter: drop-shadow(0 0 4px rgba(0, 220, 120, 0.45));
+}
+
+.fui-status__ring--static.is-error {
+  background: var(--fui-danger);
+  filter: drop-shadow(0 0 4px rgba(255, 100, 100, 0.45));
+}
+
+.fui-status[data-state="loading"] .fui-status__ring--loading,
+.fui-status[data-state="success"] .fui-status__ring--static.is-success,
+.fui-status[data-state="error"] .fui-status__ring--static.is-error {
+  opacity: 1;
+}
+
+.fui-status[data-phase="collapsing"] .fui-status__ring {
+  opacity: 0;
+}
+
+@keyframes fui-status-spin {
+  to {
+    --fui-status-angle: 360deg;
+  }
+}
+
+.fui-status__text {
+  position: relative;
+  z-index: 3;
+  display: block;
+  max-width: 100%;
+  padding: 0 14px;
+  box-sizing: border-box;
+  overflow: hidden;
+  color: var(--fui-text);
+  text-overflow: ellipsis;
+  opacity: 0;
+  transition: opacity 160ms var(--fui-ease);
+}
+
+.fui-status[data-phase="visible"] .fui-status__text {
+  opacity: 1;
+  animation: fui-status-text-in 260ms var(--fui-ease) both;
+}
+
+@keyframes fui-status-text-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fui-status__measure {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: max-content;
+  visibility: hidden;
+  pointer-events: none;
+  padding: 0 14px;
+  font: inherit;
+  line-height: 1;
+  letter-spacing: inherit;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fui-status,
+  .fui-status__surface,
+  .fui-status__ring,
+  .fui-status__text {
+    transition-duration: 0.01ms;
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+  }
+}

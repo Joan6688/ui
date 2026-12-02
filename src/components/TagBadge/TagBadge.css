@@ -1,0 +1,52 @@
+.fui-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  border-radius: var(--fui-radius-xs);
+  font-family: var(--fui-font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.fui-tag__dot {
+  width: 5px;
+  height: 5px;
+  border-radius: var(--fui-radius-full);
+  background: currentColor;
+}
+
+.fui-tag--default {
+  background: var(--fui-brand-soft);
+  border-color: rgba(0, 212, 255, 0.32);
+  color: var(--fui-brand);
+}
+
+.fui-tag--info {
+  background: var(--fui-info-soft);
+  border-color: rgba(77, 163, 255, 0.32);
+  color: var(--fui-info);
+}
+
+.fui-tag--success {
+  background: var(--fui-success-soft);
+  border-color: rgba(0, 220, 120, 0.32);
+  color: var(--fui-success);
+}
+
+.fui-tag--warn {
+  background: var(--fui-warning-soft);
+  border-color: rgba(255, 150, 50, 0.32);
+  color: var(--fui-warning);
+}
+
+.fui-tag--danger {
+  background: var(--fui-danger-soft);
+  border-color: rgba(255, 100, 100, 0.32);
+  color: var(--fui-danger);
+}
