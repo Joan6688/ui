@@ -100,7 +100,7 @@ const [value, setValue] = useState('default');
 
 ### Tooltip
 
-悬停/键盘聚焦触发、Esc 关闭的轻量提示气泡。用于把状态提示以 tooltip 形式提供，不在页面正文里堆状态文字；`content` 可放文本或 `TaskStatus`/`TagBadge` 等状态组件。
+悬停/键盘聚焦触发、Esc 关闭的轻量提示气泡。气泡通过 portal 渲染到 `document.body` 并固定定位（置顶，不会被父容器 `overflow` 裁切）；默认在触发元素**下方水平居中**弹出，可指定 `placement="top" | "left" | "right"`。用于把状态提示以 tooltip 形式提供，不在页面正文里堆状态文字；`content` 可放文本或 `TaskStatus`/`TagBadge` 等状态组件。
 
 ```tsx
 <Tooltip content={<TaskStatus status="success" label="已同步" />} placement="bottom">
@@ -111,6 +111,7 @@ const [value, setValue] = useState('default');
 ### TaskStatus
 
 任务状态框不使用状态圆点。`idle` 时完全不渲染；开始时从中心圆形展开为适配文字的胶囊，结束时按原路径反向收起。
+状态框（TaskStatus）仅用于 `Tooltip` 内的状态提示；页面级短提示/启动态使用 `TagBadge` 等非状态框组件。
 
 ```tsx
 <TaskStatus status="loading" label="正在同步调度方案" />
