@@ -83,7 +83,7 @@ import 'flood-control-ui/styles/button.css';
 
 | 分组 | 组件 |
 | --- | --- |
-| 基础 | `Button` `ActiveButton` `ProgressBar` `TaskStatus` `TagBadge` `InfoItem` `TitleBar` `PanelCard` |
+| 基础 | `Button` `ActiveButton` `ProgressBar` `TaskStatus` `TagBadge` `InfoItem` `TitleBar` `PanelCard` `Tooltip` |
 | 表单 | `Input` `InputNumber` `Select` `DatePicker` `Form` `FormItem` |
 | 数据 | `TabGroup` `LineChart` `Table` |
 | 弹窗与业务面板 | `Modal` `ThresholdForm` `StorageCurvePanel` `GateSchedulePanel` |
@@ -97,6 +97,16 @@ const [value, setValue] = useState('default');
 ```
 
 `Table` 的选择、`Modal` 的开关、`DatePicker` 的值、`ProgressBar` 的进度都遵循同一套 `value` + `onChange` / `open` + `onClose` 约定。`ActiveButton` 与 `Table` 在未传入受控值时也提供内部状态作为兜底。
+
+### Tooltip
+
+悬停/键盘聚焦触发、Esc 关闭的轻量提示气泡。用于把状态提示以 tooltip 形式提供，不在页面正文里堆状态文字；`content` 可放文本或 `TaskStatus`/`TagBadge` 等状态组件。
+
+```tsx
+<Tooltip content={<TaskStatus status="success" label="已同步" />} placement="bottom">
+  <span>大气和云层</span>
+</Tooltip>
+```
 
 ### TaskStatus
 

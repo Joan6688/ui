@@ -19,6 +19,7 @@ export { TagBadge } from './components/TagBadge';
 export { TaskStatus } from './components/TaskStatus';
 export { ThresholdForm } from './components/ThresholdForm';
 export { TitleBar } from './components/TitleBar';
+export { Tooltip } from './components/Tooltip';
 
 export type { ActiveButtonColor, ActiveButtonProps } from './components/ActiveButton';
 export type { ButtonProps, ButtonShape, ButtonVariant } from './components/Button';
@@ -41,6 +42,7 @@ export type { TagBadgeProps } from './components/TagBadge';
 export type { TaskStatusProps, TaskStatusState } from './components/TaskStatus';
 export type { ThresholdFormProps } from './components/ThresholdForm';
 export type { TitleBarProps } from './components/TitleBar';
+export type { TooltipProps, TooltipPlacement } from './components/Tooltip';
 
 export type {
   ChartSeries,

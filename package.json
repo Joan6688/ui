@@ -1,16 +1,11 @@
 {
   "name": "flood-control-ui",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "React 19 + TypeScript component library for the Huangqian reservoir forecast platform",
   "license": "MIT",
   "type": "module",
-  "sideEffects": [
-    "**/*.css"
-  ],
-  "files": [
-    "dist",
-    "README.md"
-  ],
+  "sideEffects": ["**/*.css"],
+  "files": ["dist", "README.md"],
   "main": "./dist/cjs/index.cjs",
   "module": "./dist/esm/index.js",
   "types": "./dist/types/index.d.ts",

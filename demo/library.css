@@ -21,3 +21,5 @@
 @import '../src/components/ThresholdForm/ThresholdForm.css';
 @import '../src/components/StorageCurvePanel/StorageCurvePanel.css';
 @import '../src/components/GateSchedulePanel/GateSchedulePanel.css';
+
+@import '../src/components/Tooltip/Tooltip.css';
