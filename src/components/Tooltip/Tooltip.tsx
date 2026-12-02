@@ -1,155 +1,214 @@
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import type { CSSProperties, ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import type { CSSProperties, ReactNode } from 'react';
 import { cx } from '../../utils/cx';
 
+export type TooltipTone = 'default' | 'info' | 'success' | 'warning' | 'danger';
 export type TooltipPlacement = 'top' | 'bottom' | 'left' | 'right';
 
+type Phase = 'measuring' | 'entering' | 'visible' | 'leaving';
+
 export interface TooltipProps {
-  /** 悬停/聚焦时显示的内容（可放文本或 `TaskStatus` 等状态组件）。 */
   content: ReactNode;
   children: ReactNode;
+  /** Where the bubble settles relative to the trigger. Defaults to top. */
   placement?: TooltipPlacement;
-  /** 悬停到出现的延迟（毫秒），默认 120。 */
+  tone?: TooltipTone;
+  /** Delay before opening, in milliseconds. */
   delay?: number;
-  /** 禁用时不显示气泡。 */
+  /** Gap between the trigger and the tooltip. */
+  offset?: number;
+  maxWidth?: number;
+  /** Add a focusable tab stop around the trigger for keyboard users. */
+  focusable?: boolean;
   disabled?: boolean;
   className?: string;
+  contentClassName?: string;
 }
 
-interface BubblePosition {
+interface TooltipGeometry {
   top: number;
   left: number;
-  transform: string;
+  width: number;
+  rise: number;
+  placement: TooltipPlacement;
 }
 
-const OFFSET = 8;
+const EXIT_DURATION = 340;
 
-/**
- * 轻量提示气泡：悬停/键盘聚焦触发，Esc 关闭。
- *
- * 气泡通过 portal 渲染到 `document.body` 并固定定位（置顶，不会被父级
- * `overflow: hidden` 裁切）；默认在触发元素下方水平居中（`placement="bottom"`），
- * 也可显式指定上/左/右。内容为普通 ReactNode，可放 `TaskStatus` / `TagBadge`。
- */
 export function Tooltip({
   content,
   children,
-  placement = 'bottom',
+  placement = 'top',
+  tone = 'default',
   delay = 120,
+  offset = 8,
+  maxWidth = 280,
+  focusable = true,
   disabled = false,
   className,
+  contentClassName,
 }: TooltipProps) {
-  const [open, setOpen] = useState(false);
-  const [position, setPosition] = useState<BubblePosition | null>(null);
-  const anchorRef = useRef<HTMLSpanElement>(null);
-  const timerRef = useRef(0);
-  const id = useId();
+  const [present, setPresent] = useState(false);
+  const [phase, setPhase] = useState<Phase>('measuring');
+  const [geometry, setGeometry] = useState<TooltipGeometry>();
+  const triggerRef = useRef<HTMLSpanElement>(null);
+  const tooltipRef = useRef<HTMLDivElement>(null);
+  const showTimer = useRef<number | undefined>(undefined);
+  const hideTimer = useRef<number | undefined>(undefined);
+  const tooltipId = useId();
 
-  const updatePosition = useCallback((): void => {
-    const anchor = anchorRef.current;
-    if (!anchor) return;
-    const rect = anchor.getBoundingClientRect();
-    let next: BubblePosition;
-    if (placement === 'top') {
-      next = {
-        top: rect.top - OFFSET,
-        left: rect.left + rect.width / 2,
-        transform: 'translate(-50%, -100%)',
-      };
-    } else if (placement === 'left') {
-      next = {
-        top: rect.top + rect.height / 2,
-        left: rect.left - OFFSET,
-        transform: 'translate(-100%, -50%)',
-      };
-    } else if (placement === 'right') {
-      next = {
-        top: rect.top + rect.height / 2,
-        left: rect.right + OFFSET,
-        transform: 'translate(0, -50%)',
-      };
-    } else {
-      next = {
-        top: rect.bottom + OFFSET,
-        left: rect.left + rect.width / 2,
-        transform: 'translateX(-50%)',
-      };
-    }
-    setPosition(next);
-  }, [placement]);
+  const clearTimers = () => {
+    window.clearTimeout(showTimer.current);
+    window.clearTimeout(hideTimer.current);
+  };
 
-  useEffect(() => {
-    if (!open) return undefined;
-    updatePosition();
-    window.addEventListener('scroll', updatePosition, true);
-    window.addEventListener('resize', updatePosition);
-    return () => {
-      window.removeEventListener('scroll', updatePosition, true);
-      window.removeEventListener('resize', updatePosition);
-    };
-  }, [open, updatePosition]);
-
-  const show = (): void => {
+  const open = (immediate = false) => {
     if (disabled) return;
-    if (delay <= 0) {
-      setOpen(true);
-      return;
-    }
-    window.clearTimeout(timerRef.current);
-    timerRef.current = window.setTimeout(() => setOpen(true), delay);
+    clearTimers();
+    if (present && phase !== 'leaving') return;
+
+    const mount = () => {
+      setPresent(true);
+      setPhase('measuring');
+      setGeometry(undefined);
+    };
+
+    if (immediate || delay <= 0) mount();
+    else showTimer.current = window.setTimeout(mount, delay);
   };
 
-  const hide = (): void => {
-    window.clearTimeout(timerRef.current);
-    timerRef.current = 0;
-    setOpen(false);
+  const close = () => {
+    window.clearTimeout(showTimer.current);
+    if (!present) return;
+
+    setPhase('leaving');
+    hideTimer.current = window.setTimeout(() => {
+      setPresent(false);
+      setGeometry(undefined);
+      setPhase('measuring');
+    }, EXIT_DURATION);
   };
 
   useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') hide();
-    };
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-      window.clearTimeout(timerRef.current);
-    };
+    return () => clearTimers();
   }, []);
 
-  const bubbleStyle: CSSProperties | undefined = position
-    ? {
-        top: `${position.top.toString()}px`,
-        left: `${position.left.toString()}px`,
-        transform: position.transform,
+  useEffect(() => {
+    if (!present) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') close();
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [present]);
+
+  useEffect(() => {
+    if (disabled) close();
+  }, [disabled]);
+
+  useLayoutEffect(() => {
+    if (!present || phase === 'leaving') return;
+    const trigger = triggerRef.current;
+    const tooltip = tooltipRef.current;
+    if (!trigger || !tooltip) return;
+
+    const place = () => {
+      const target = trigger.getBoundingClientRect();
+      const width = Math.min(tooltip.offsetWidth, window.innerWidth - 16);
+      const height = tooltip.offsetHeight;
+      let top = 0;
+      let left = 0;
+      let rise = 0;
+
+      if (placement === 'top') {
+        top = target.top - height - offset;
+        left = target.left + target.width / 2 - width / 2;
+        rise = target.height + offset + 4;
+      } else if (placement === 'left') {
+        top = target.top + target.height / 2 - height / 2;
+        left = target.left - width - offset;
+      } else if (placement === 'right') {
+        top = target.top + target.height / 2 - height / 2;
+        left = target.right + offset;
+      } else {
+        top = target.bottom + offset;
+        left = target.left + target.width / 2 - width / 2;
       }
-    : undefined;
+
+      setGeometry({
+        top: Math.max(8, Math.min(top, window.innerHeight - height - 8)),
+        left: Math.max(8, Math.min(left, window.innerWidth - width - 8)),
+        width,
+        rise,
+        placement,
+      });
+    };
+
+    place();
+    if (phase === 'measuring') setPhase('entering');
+
+    const observer = new ResizeObserver(place);
+    observer.observe(tooltip);
+    window.addEventListener('scroll', place, true);
+    window.addEventListener('resize', place);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', place, true);
+      window.removeEventListener('resize', place);
+    };
+  }, [present, phase, content, offset, placement]);
+
+  useEffect(() => {
+    if (phase !== 'entering') return;
+    const timer = window.setTimeout(() => setPhase('visible'), 40);
+    return () => window.clearTimeout(timer);
+  }, [phase]);
 
   return (
-    <span
-      ref={anchorRef}
-      className={cx('fui-tooltip-anchor', className)}
-      tabIndex={disabled ? -1 : 0}
-      aria-describedby={open ? id : undefined}
-      onMouseEnter={show}
-      onMouseLeave={hide}
-      onFocus={show}
-      onBlur={hide}
-    >
-      {children}
-      {open &&
-        position !== null &&
+    <>
+      <span
+        ref={triggerRef}
+        className={cx('fui-tooltip-anchor', 'fui-tooltip-trigger', className)}
+        tabIndex={disabled ? -1 : focusable ? 0 : undefined}
+        aria-describedby={present ? tooltipId : undefined}
+        onPointerEnter={() => open()}
+        onPointerLeave={close}
+        onFocus={() => open(true)}
+        onBlur={close}
+      >
+        {children}
+      </span>
+      {present &&
         createPortal(
-          <span
-            id={id}
+          <div
+            ref={tooltipRef}
+            id={tooltipId}
             role="tooltip"
-            className={cx('fui-tooltip', `fui-tooltip--${placement}`)}
-            style={bubbleStyle}
+            data-tone={tone}
+            data-phase={phase}
+            data-placement={geometry?.placement ?? placement}
+            className={cx(
+              'fui-tooltip',
+              `fui-tooltip--${placement}`,
+              contentClassName,
+            )}
+            style={
+              {
+                top: geometry?.top ?? 0,
+                left: geometry?.left ?? 0,
+                width: geometry?.width,
+                maxWidth: `${maxWidth}px`,
+                visibility: phase === 'measuring' ? 'hidden' : 'visible',
+                '--fui-tooltip-rise': `${geometry?.rise ?? 16}px`,
+              } as CSSProperties
+            }
           >
-            {content}
-          </span>,
+            <div className="fui-tooltip__content">{content}</div>
+          </div>,
           document.body,
         )}
-    </span>
+    </>
   );
 }

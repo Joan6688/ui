@@ -3,6 +3,7 @@ export type NavIconName =
   | 'basic'
   | 'form'
   | 'data'
+  | 'feedback'
   | 'overlays'
   | 'packaging';
 
@@ -75,6 +76,13 @@ export function NavIcon({ name, size = 15 }: NavIconProps) {
         <svg {...common}>
           <path d="M4 4v16h16" />
           <path d="m7 15 4-4 3 2.5L20 7" />
+        </svg>
+      );
+    case 'feedback':
+      return (
+        <svg {...common}>
+          <path d="M4 5.5h16v10.5H9l-5 3.5V5.5Z" />
+          <path d="M8 9.5h8M8 12.5h5" />
         </svg>
       );
     case 'overlays':

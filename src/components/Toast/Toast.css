@@ -1,0 +1,40 @@
+.fui-toast-viewport {
+  position: fixed;
+  z-index: 1500;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: calc(100vw - 32px);
+  pointer-events: none;
+}
+
+.fui-toast-viewport[data-position="bottom-right"] {
+  right: 24px;
+  bottom: 24px;
+  align-items: flex-end;
+}
+
+.fui-toast-viewport[data-position="top-right"] {
+  right: 24px;
+  top: 24px;
+  align-items: flex-end;
+}
+
+.fui-toast {
+  pointer-events: auto;
+}
+
+@media (max-width: 600px) {
+  .fui-toast-viewport[data-position="bottom-right"],
+  .fui-toast-viewport[data-position="top-right"] {
+    right: 16px;
+  }
+
+  .fui-toast-viewport[data-position="bottom-right"] {
+    bottom: 16px;
+  }
+
+  .fui-toast-viewport[data-position="top-right"] {
+    top: 16px;
+  }
+}

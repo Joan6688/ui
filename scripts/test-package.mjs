@@ -16,9 +16,12 @@ const deepCjs = require('flood-control-ui/components/Button');
 const expected = [
   'Button',
   'ActiveButton',
+  'Alert',
   'ProgressBar',
   'TagBadge',
   'TaskStatus',
+  'Tooltip',
+  'ToastProvider',
   'InfoItem',
   'Input',
   'InputNumber',
@@ -35,6 +38,7 @@ const expected = [
   'GateSchedulePanel',
   'TitleBar',
   'PanelCard',
+  'Popconfirm',
 ];
 
 for (const name of expected) {
@@ -44,6 +48,8 @@ for (const name of expected) {
 
 assert.ok('Button' in deepEsm, 'deep ESM import missing Button');
 assert.ok('Button' in deepCjs, 'deep CJS import missing Button');
+assert.equal(typeof esm.useToast, 'function', 'ESM export missing useToast');
+assert.equal(typeof cjs.useToast, 'function', 'CJS export missing useToast');
 assert.ok(
   (await stat(path.join(root, 'dist/types/components/Button/index.d.ts'))).size > 0,
   'deep type declaration missing',

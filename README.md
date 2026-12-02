@@ -40,7 +40,7 @@ export function Overview() {
 }
 ```
 
-`styles.css` 是 base 令牌与 21 份组件样式的合集，适合快速接入。
+`styles.css` 是 base 令牌与 25 份组件样式的合集，适合快速接入。
 
 ### 按需样式
 
@@ -83,9 +83,10 @@ import 'flood-control-ui/styles/button.css';
 
 | 分组 | 组件 |
 | --- | --- |
-| 基础 | `Button` `ActiveButton` `ProgressBar` `TaskStatus` `TagBadge` `InfoItem` `TitleBar` `PanelCard` `Tooltip` |
+| 基础 | `Button` `ActiveButton` `ProgressBar` `TaskStatus` `TagBadge` `InfoItem` `TitleBar` `PanelCard` |
 | 表单 | `Input` `InputNumber` `Select` `DatePicker` `Form` `FormItem` |
 | 数据 | `TabGroup` `LineChart` `Table` |
+| 反馈 | `Tooltip` `Alert` `Popconfirm` `ToastProvider` + `useToast` |
 | 弹窗与业务面板 | `Modal` `ThresholdForm` `StorageCurvePanel` `GateSchedulePanel` |
 
 组件以受控为主：
@@ -98,20 +99,100 @@ const [value, setValue] = useState('default');
 
 `Table` 的选择、`Modal` 的开关、`DatePicker` 的值、`ProgressBar` 的进度都遵循同一套 `value` + `onChange` / `open` + `onClose` 约定。`ActiveButton` 与 `Table` 在未传入受控值时也提供内部状态作为兜底。
 
+## 反馈组件使用规范
+
+五种反馈 UI 分别是 **Tooltip、Toast、Alert、Popconfirm、Modal**。`TaskStatus` 不是第六种 UI，它是 Toast 的视觉基元，也可作为 Tooltip 的被动内容。
+
+### 选择指南
+
+| 场景 | 使用 | 触发方式 | 是否阻塞页面 | 关闭方式 | 退场 |
+| --- | --- | --- | --- | --- | --- |
+| 解释一个词、字段或按钮的被动说明 | `Tooltip` | 悬停 / 键盘聚焦 | 否 | 移出 / 失焦 / Esc | 缩回触发点 |
+| 一次异步操作的非阻塞结果 | `ToastProvider` + `useToast` | API 调用 | 否 | 自动计时 / `dismiss` | TaskStatus 收回 |
+| 需要在页面中持续显示、并推动内容的提醒 | `Alert` | 受控 `open` | 否，但占据布局 | 关闭按钮 / 受控关闭 | 高度收拢 |
+| 删除、停用等单步确认 | `Popconfirm` | 点击按钮 | 局部阻塞 | 确认 / 取消 / 外部 / Esc | 缩回触发点 |
+| 多字段表单、复杂内容、全屏流程 | `Modal` | 点击按钮 | 是 | 关闭 / 遮罩 / Esc / 页脚 | 中心缩小淡出 |
+
+选择顺序：能内联就不要浮层；能用 Popconfirm 就不要用 Modal；能静默完成就不要用 Alert 打断。
+
+### 统一规则
+
+1. **受控优先**：`Modal`、`Alert` 通过 `open` + `onClose` 受控；`Popconfirm` 支持 `open` + `onOpenChange`，不传时自行管理；`Tooltip` 由悬停/聚焦驱动；Toast 通过 `useToast()` API 发起。
+2. **退场是入场的逆过程**：Tooltip / Popconfirm 回到触发点并缩小；Toast 复用 TaskStatus 的收回；Alert 收拢高度并把内容推回；Modal 缩小、淡出并解除背景虚化。动画播放完才卸载，请勿在 `open` 变为 `false` 后立即手动卸载组件。
+3. **Portal 与层级**：Tooltip `1300`、Popconfirm `1350`、Toast `1500` 均挂载到 `body`；Modal 遮罩为 `1100`。不要把这些组件放进 `overflow: hidden` 的裁剪容器中用绝对定位模拟。
+4. **键盘与焦点**：Tooltip 提供 `aria-describedby` 与 Esc；Popconfirm 打开后聚焦第一个操作按钮；Modal 圈定 Tab 焦点并锁定页面滚动；Alert 使用 `role="alert"`；Toast 使用 TaskStatus 的 `role="status"`。
+5. **色调**：Tooltip / Alert / Popconfirm 使用 `tone`；Toast 使用 TaskStatus 的 `loading / success / error`；Modal 沿用主题表面，不额外着色。所有色调都来自 `base.css` 令牌。
+6. **内容约束**：Tooltip 只放说明性内容，不承载按钮或关键信息；Popconfirm 只放一个确认问题与两个操作；需要输入或多步操作时改用 Modal。
+7. **移动端**：浮层禁止溢出视口；Tooltip / Popconfirm 会自动钳制边界，Modal 最大宽度为 `calc(100vw - 32px)`，Toast 在 600px 以下贴边 16px。
+
 ### Tooltip
 
-悬停/键盘聚焦触发、Esc 关闭的轻量提示气泡。气泡通过 portal 渲染到 `document.body` 并固定定位（置顶，不会被父容器 `overflow` 裁切）；默认在触发元素**下方水平居中**弹出，可指定 `placement="top" | "left" | "right"`。用于把状态提示以 tooltip 形式提供，不在页面正文里堆状态文字；`content` 可放文本或 `TaskStatus`/`TagBadge` 等状态组件。
+**用途**：解释图标、字段、缩写或危险操作的含义；不用于操作入口。
+
+| Prop | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `content` | `ReactNode` | 必填 | 提示内容，支持文本或状态组件 |
+| `children` | `ReactNode` | 必填 | 触发元素 |
+| `placement` | `top / bottom / left / right` | `'top'` | 最终停留位置；`top` 从触发点底部浮起后上移 |
+| `tone` | `default / info / success / warning / danger` | `'default'` | 底纹与描边色调 |
+| `delay` | `number` | `120` | 悬停后延迟，毫秒 |
+| `maxWidth` | `number` | `280` | 内容最大宽度，自动换行 |
+| `focusable` | `boolean` | `true` | 是否给包裹层增加 Tab 停靠点 |
+| `disabled` | `boolean` | `false` | 禁用提示 |
 
 ```tsx
-<Tooltip content={<TaskStatus status="success" label="已同步" />} placement="bottom">
-  <span>大气和云层</span>
+<Tooltip content="按最近 24 小时的入库流量自动推演。" tone="info">
+  <span>预演口径</span>
+</Tooltip>
+
+<Tooltip content="保存当前调整并写入调度历史。" tone="success" focusable={false}>
+  <Button variant="secondary">保存调度</Button>
 </Tooltip>
 ```
 
-### TaskStatus
+**交互**：悬停或聚焦出现；移出或失焦关闭；Esc 关闭。底纹从触发元素底部浮现，向上移动并展开，文字随后淡入。退场按相同路径缩回。
 
-任务状态框不使用状态圆点。`idle` 时完全不渲染；开始时从中心圆形展开为适配文字的胶囊，结束时按原路径反向收起。
-状态框（TaskStatus）仅用于 `Tooltip` 内的状态提示；页面级短提示/启动态使用 `TagBadge` 等非状态框组件。
+### Toast
+
+**用途**：非阻塞的任务状态反馈，例如“同步成功”“保存失败”；不用于需要用户决策的操作。
+
+`ToastProvider` 需要包在应用根部：
+
+```tsx
+// main.tsx
+<ToastProvider position="bottom-right">
+  <App />
+</ToastProvider>
+```
+
+```tsx
+const toast = useToast();
+
+const id = toast.loading('正在同步调度方案');
+toast.update(id, {
+  status: 'success',
+  label: '调度同步完成',
+  duration: 2400,
+});
+// toast.success('配置已保存')
+// toast.error('同步失败')
+// toast.dismiss(id)
+```
+
+| API | 说明 |
+| --- | --- |
+| `show({ status, label, duration? })` | 新建一条，返回 id |
+| `update(id, options)` | 更新状态/文案；loading 默认不自动消失，success/error 默认 2600ms |
+| `dismiss(id?)` | 关闭指定或全部 toast；先播放退场再移除 |
+| `loading(label, duration?)` | 默认 `duration=0`，保持直到 update 或 dismiss |
+| `success(label, duration?)` | 默认 2600ms |
+| `error(label, duration?)` | 默认 2600ms |
+
+`ToastProvider` 的 `position` 支持 `bottom-right`（默认）与 `top-right`。Toast 本身不承载按钮；需要操作时使用 Alert 或 Popconfirm。
+
+#### TaskStatus 视觉基元
+
+Toast 的每条内容都是一枚 TaskStatus：
 
 ```tsx
 <TaskStatus status="loading" label="正在同步调度方案" />
@@ -119,11 +200,103 @@ const [value, setValue] = useState('default');
 <TaskStatus status="error" label="同步失败" />
 ```
 
-- `loading`：橙黄色流动灯带沿边缘旋转。
-- `success`：静态绿色环绕灯带。
-- `error`：静态红色环绕灯带。
-- 底色使用主题的 `--fui-surface-2`；文字与宽度由 `label` 自适应。
-- 请保持组件挂载，把 `status` 从 `loading` 切到 `idle` 才会播放反向收起；直接卸载组件不会退场。
+- `idle` 完全不渲染；`loading` 橙黄色流动灯带；`success` 静态绿色灯带；`error` 静态红色灯带。
+- 从中心圆形展开为自适应文字宽度的胶囊；退场按原路径收回。
+- 直接把 `status` 切到 `idle` 播放退场，不要通过条件渲染立即卸载。
+
+### Alert
+
+**用途**：在当前内容流中持续展示重要提醒、限制或风险；它会真实增加布局高度。
+
+| Prop | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `open` | `boolean` | `false` | 受控显示状态 |
+| `tone` | `info / success / warning / danger` | `'info'` | 色调与图标 |
+| `title` | `ReactNode` | 无 | 标题 |
+| `children` | `ReactNode` | 无 | 说明内容 |
+| `closable` | `boolean` | `true` | 是否显示关闭按钮 |
+| `onClose` | `() => void` | 无 | 关闭回调，需由父级把 `open` 置为 false |
+| `icon` | `ReactNode` | 按 tone 自动 | 自定义图标 |
+
+```tsx
+<Alert
+  open={alertOpen}
+  tone="warning"
+  title="调度窗口即将关闭"
+  onClose={() => setAlertOpen(false)}
+>
+  当前方案仍有 2 个闸门未确认。
+</Alert>
+```
+
+**交互**：从自身顶部向下展开并推开后续内容，内容与图标延迟淡入；关闭时反向收拢并把页面内容推回。退场不会立即卸载，`open` 变为 false 后高度归零。
+
+### Popconfirm
+
+**用途**：对单个按钮操作做轻量、局部的二次确认；不适合多字段表单。
+
+| Prop | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `children` | `ReactNode` | 必填 | 触发按钮 |
+| `title` | `ReactNode` | 必填 | 确认问题 |
+| `description` | `ReactNode` | 无 | 补充说明 |
+| `tone` | 同 Tooltip | `'warning'` | 确认框色调 |
+| `placement` | `top / bottom` | `'top'` | 优先位置，空间不足时自动落到下方 |
+| `confirmText` / `cancelText` | `string` | `'确定'` / `'取消'` | 按钮文案 |
+| `onConfirm` / `onCancel` | `() => void` | 无 | 操作回调；调用后自动关闭 |
+| `open` / `onOpenChange` | `boolean` / `(open: boolean) => void` | 无 | 受控模式 |
+| `disabled` | `boolean` | `false` | 禁用触发 |
+| `focusable` | `boolean` | `false` | 触发元素本身不是按钮时设为 true |
+
+```tsx
+<Popconfirm
+  title="删除当前调度方案？"
+  description="删除后无法恢复。"
+  tone="danger"
+  confirmText="删除"
+  cancelText="保留"
+  onConfirm={remove}
+>
+  <Button variant="danger">删除方案</Button>
+</Popconfirm>
+```
+
+**交互**：点击触发按钮打开；焦点落到第一个操作按钮；确认/取消、点击外部、Esc 都会关闭。气泡从按钮底部浮现，上移并展开到内容尺寸，退场缩回触发点。
+
+### Modal
+
+**用途**：承载复杂内容、多字段表单或必须打断当前任务的流程；简单确认优先用 Popconfirm。
+
+| Prop | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `open` | `boolean` | 必填 | 受控开关 |
+| `onClose` | `() => void` | 必填 | 关闭回调 |
+| `title` | `ReactNode` | 无 | 标题 |
+| `children` | `ReactNode` | 无 | 内容 |
+| `footer` | `ReactNode` | 默认按钮 | 自定义页脚；`null` 可隐藏 |
+| `width` | `number / string` | `440` | 面板宽度 |
+| `closable` | `boolean` | `true` | 右上角关闭按钮 |
+| `maskClosable` | `boolean` | `true` | 点击遮罩关闭 |
+| `showFooter` | `boolean` | `true` | 是否显示默认页脚 |
+| `padded` | `boolean` | `true` | 内容内边距 |
+| `onConfirm` / `onCancel` | `() => void` | 无 | 页脚回调；不会自动关闭，需父级更新 `open` |
+
+```tsx
+<Modal open={open} onClose={() => setOpen(false)} title="新增阈值">
+  <ThresholdForm />
+</Modal>
+```
+
+**交互**：从视口中心淡入并轻微放大，背景同时虚化、变暗；关闭时反向淡出、缩小，动画结束后卸载。打开期间锁定页面滚动，Tab 焦点限制在弹窗内，关闭后恢复触发元素焦点。
+
+### 反模式
+
+- 不要在 Tooltip 中放按钮或必读信息；它只是解释层。
+- 不要用 Toast 要求用户确认；Toast 不承载操作。
+- 不要在每次成功时都弹 Alert；Alert 是持续占位的提醒，应留给风险与限制。
+- 不要用 Popconfirm 收集输入；需要字段时用 Modal。
+- 不要用 Modal 做一次“是否删除”的简单确认；优先 Popconfirm。
+- 不要在 `open=false` 后立即卸载浮层；退场动画需要组件继续保持挂载。
 
 ## 打包设计
 
@@ -258,9 +431,9 @@ rollup.config.mjs
 ## 验证结果
 
 ```
-[emoji] clean: 83 files scanned, no emoji found
-[pack] ESM + CJS exports ok (22 components)
+[emoji] clean: 98 files scanned, no emoji found
+[pack] ESM + CJS exports ok (25 components)
 [pack] per-component CSS ok (4 files checked)
 [pack] Button-only bundle: 1.2 kB (minified, React external)
-[pack] package version 0.1.0, sideEffects ["**/*.css"]
+[pack] package version 0.3.0, sideEffects ["**/*.css"]
 ```

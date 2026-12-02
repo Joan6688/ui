@@ -1,0 +1,127 @@
+.fui-alert {
+  --fui-alert-tint: rgba(77, 163, 255, 0.1);
+  --fui-alert-border: rgba(77, 163, 255, 0.42);
+  --fui-alert-accent: var(--fui-info);
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms var(--fui-ease);
+}
+
+.fui-alert.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.fui-alert--success {
+  --fui-alert-tint: rgba(0, 220, 120, 0.1);
+  --fui-alert-border: rgba(0, 220, 120, 0.42);
+  --fui-alert-accent: var(--fui-success);
+}
+
+.fui-alert--warning {
+  --fui-alert-tint: rgba(255, 150, 50, 0.12);
+  --fui-alert-border: rgba(255, 150, 50, 0.46);
+  --fui-alert-accent: var(--fui-warning);
+}
+
+.fui-alert--danger {
+  --fui-alert-tint: rgba(255, 100, 100, 0.11);
+  --fui-alert-border: rgba(255, 100, 100, 0.44);
+  --fui-alert-accent: var(--fui-danger);
+}
+
+.fui-alert__inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.fui-alert__box {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--fui-alert-border);
+  border-top: 2px solid var(--fui-alert-accent);
+  border-radius: 10px;
+  background:
+    linear-gradient(var(--fui-alert-tint), var(--fui-alert-tint)),
+    var(--fui-surface-2);
+  color: var(--fui-text);
+  font-family: var(--fui-font-sans);
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity 220ms var(--fui-ease),
+    transform 280ms var(--fui-ease);
+}
+
+.fui-alert.is-open .fui-alert__box {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 60ms;
+}
+
+.fui-alert__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--fui-alert-accent);
+}
+
+.fui-alert__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.fui-alert__title {
+  color: var(--fui-text);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.fui-alert__desc {
+  margin-top: 2px;
+  color: var(--fui-text-2);
+  font-size: 11.5px;
+  line-height: 1.65;
+}
+
+.fui-alert__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin: -1px -4px 0 0;
+  padding: 0;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--fui-text-3);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background-color var(--fui-duration) var(--fui-ease),
+    color var(--fui-duration) var(--fui-ease);
+}
+
+.fui-alert__close:hover {
+  background: var(--fui-surface-3);
+  color: var(--fui-text);
+}
+
+.fui-alert__close:focus-visible {
+  outline: 2px solid var(--fui-brand);
+  outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fui-alert,
+  .fui-alert__box {
+    transition-duration: 0.01ms;
+  }
+}

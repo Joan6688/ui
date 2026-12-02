@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
   ActiveButton,
+  Alert,
   Button,
   DatePicker,
   Form,
@@ -13,6 +14,7 @@ import {
   LineChart,
   Modal,
   PanelCard,
+  Popconfirm,
   ProgressBar,
   Select,
   StorageCurvePanel,
@@ -22,6 +24,8 @@ import {
   TaskStatus,
   ThresholdForm,
   TitleBar,
+  Tooltip,
+  useToast,
 } from 'flood-control-ui';
 import type {
   ChartSeries,
@@ -35,7 +39,7 @@ import { CodeBlock } from './CodeBlock';
 import { ArrowDownIcon, ArrowRightIcon, BrandIcon, CheckIcon, NavIcon, PlusIcon } from './icons';
 import type { NavIconName } from './icons';
 
-type SectionId = 'overview' | 'basic' | 'form' | 'data' | 'overlays' | 'packaging';
+type SectionId = 'overview' | 'basic' | 'form' | 'data' | 'feedback' | 'overlays' | 'packaging';
 
 interface NavItem {
   id: SectionId;
@@ -55,6 +59,7 @@ const NAV_GROUPS: Array<{ label: string; items: NavItem[] }> = [
       { id: 'basic', label: '基础组件', icon: 'basic', count: '06' },
       { id: 'form', label: '表单组件', icon: 'form', count: '05' },
       { id: 'data', label: '数据展示', icon: 'data', count: '03' },
+      { id: 'feedback', label: '反馈组件', icon: 'feedback', count: '05' },
       { id: 'overlays', label: '弹窗与面板', icon: 'overlays', count: '03' },
     ],
   },
@@ -69,6 +74,7 @@ const SECTION_LABELS: Record<SectionId, string> = {
   basic: '基础组件',
   form: '表单组件',
   data: '数据展示',
+  feedback: '反馈组件',
   overlays: '弹窗与面板',
   packaging: '打包与样式',
 };
@@ -92,8 +98,13 @@ const SECTION_META: Record<
     title: '数据展示',
     desc: '为高密度的调度数据准备：双轴曲线、可选择表格与分段标签，数字统一使用等宽字形。',
   },
-  overlays: {
+  feedback: {
     eyebrow: 'Components · 04',
+    title: '反馈组件',
+    desc: '用同一套动画语汇呈现提示、轻提示与警告：从触发点出现，向上或向下展开，并在需要时推动页面内容。',
+  },
+  overlays: {
+    eyebrow: 'Components · 05',
     title: '弹窗与面板',
     desc: '通过 Portal 渲染的遮罩层，配合焦点管理、ESC 关闭与组合式业务面板。',
   },
@@ -227,7 +238,7 @@ const BUILD_OUTPUT = [
   ['dist/esm/', 'ESM，preserveModules 保留模块边界'],
   ['dist/cjs/', 'CommonJS，.cjs 后缀'],
   ['dist/types/', '完整 .d.ts 类型声明'],
-  ['dist/styles/', 'base.css + 21 份组件样式'],
+  ['dist/styles/', 'base.css + 25 份组件样式'],
 ];
 
 function readSection(): SectionId {
@@ -284,6 +295,7 @@ function SectionHead({
 
 export function App() {
   const [section, setSection] = useState<SectionId>(readSection);
+  const toast = useToast();
 
   useEffect(() => {
     const onHashChange = () => {
@@ -294,14 +306,36 @@ export function App() {
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
-  const [toast, setToast] = useState('');
-  const toastTimer = useRef<number | undefined>(undefined);
+  const [notice, setNotice] = useState('');
+  const noticeTimer = useRef<number | undefined>(undefined);
   const notify = (message: string) => {
-    setToast(message);
-    window.clearTimeout(toastTimer.current);
-    toastTimer.current = window.setTimeout(() => setToast(''), 2600);
+    setNotice(message);
+    window.clearTimeout(noticeTimer.current);
+    noticeTimer.current = window.setTimeout(() => setNotice(''), 2600);
   };
-  useEffect(() => () => window.clearTimeout(toastTimer.current), []);
+  useEffect(() => () => window.clearTimeout(noticeTimer.current), []);
+
+  const toastTimers = useRef<number[]>([]);
+  useEffect(
+    () => () => {
+      toastTimers.current.forEach((timer) => window.clearTimeout(timer));
+    },
+    [],
+  );
+
+  const runToast = (outcome: 'success' | 'error') => {
+    const id = toast.loading('正在同步调度方案');
+    const timer = window.setTimeout(() => {
+      toast.update(id, {
+        status: outcome,
+        label: outcome === 'success' ? '调度同步完成' : '同步失败',
+        duration: 2400,
+      });
+    }, 1000);
+    toastTimers.current.push(timer);
+  };
+
+  const [alertOpen, setAlertOpen] = useState(false);
 
   const [pressedDot, setPressedDot] = useState(true);
   const [pressedCheck, setPressedCheck] = useState(true);
@@ -484,7 +518,7 @@ export function App() {
 
       <div className="stats">
         <div className="stat">
-          <span className="stat-value">21</span>
+          <span className="stat-value">25</span>
           <span className="stat-label">生产组件</span>
         </div>
         <div className="stat">
@@ -585,7 +619,7 @@ export function App() {
             </li>
             <li>
               <CheckIcon />
-              styles.css 与 21 份逐组件 CSS 预构建
+              styles.css 与 25 份逐组件 CSS 预构建
             </li>
             <li>
               <CheckIcon />
@@ -1079,6 +1113,164 @@ export function App() {
     </>
   );
 
+  const renderFeedback = () => (
+    <>
+      <PageHead {...SECTION_META.feedback} meta={<TagBadge type="default">5 组示例</TagBadge>} />
+      <div className="demo-grid">
+        <PanelCard
+          title="Tooltip 文字提示"
+          subtitle="从底部浮现，上移并展开"
+          extra={<TagBadge type="info">hover / focus</TagBadge>}
+        >
+          <div className="demo-block">
+            <div className="feedback-stage">
+              <div className="feedback-row">
+                <span className="feedback-label">文字</span>
+                <Tooltip
+                  content="按最近 24 小时的入库流量自动推演，不修改原始调度方案。"
+                  tone="info"
+                >
+                  <span className="feedback-target">预演口径</span>
+                </Tooltip>
+                <Tooltip
+                  content="数据每 5 分钟同步一次；超过 6 小时未同步时会标记为过期。"
+                  tone="warning"
+                >
+                  <span className="feedback-target feedback-target--warning">数据时效</span>
+                </Tooltip>
+              </div>
+              <div className="feedback-row">
+                <span className="feedback-label">部件</span>
+                <Tooltip
+                  content="保存当前调整，并写入右侧的调度历史。"
+                  tone="success"
+                  focusable={false}
+                >
+                  <Button variant="secondary" size="sm">
+                    保存调度
+                  </Button>
+                </Tooltip>
+                <Tooltip
+                  content="此操作会清空当前画布，但不会删除已保存方案。"
+                  tone="danger"
+                  focusable={false}
+                >
+                  <Button variant="ghost" size="sm">
+                    清空画布
+                  </Button>
+                </Tooltip>
+              </div>
+            </div>
+            <p className="demo-note">
+              提示底纹从目标底部出现，移动到目标上方并展开；文字在底纹接近就位后淡入。
+            </p>
+          </div>
+        </PanelCard>
+
+        <PanelCard
+          title="Toast 轻提示"
+          subtitle="直接复用 TaskStatus"
+          extra={<TagBadge type="info">provider</TagBadge>}
+        >
+          <div className="demo-block">
+            <p className="overlay-lead">
+              点击后在右下角出现加载状态框，1 秒后切换为完成或失败灯带，并在 2.4 秒后自动收起。
+            </p>
+            <div className="demo-row">
+              <Button size="sm" onClick={() => runToast('success')}>
+                同步成功
+              </Button>
+              <Button size="sm" variant="danger" onClick={() => runToast('error')}>
+                同步失败
+              </Button>
+            </div>
+            <div className="overlay-specs">
+              <TagBadge>loading / success</TagBadge>
+              <TagBadge>auto dismiss</TagBadge>
+            </div>
+          </div>
+        </PanelCard>
+
+        <PanelCard
+          className="span-2"
+          title="Alert 警告提示"
+          subtitle="从顶部展开并推动内容"
+          extra={<TagBadge type="warn">push</TagBadge>}
+        >
+          <div className="demo-block">
+            <div className="demo-row">
+              <Button size="sm" onClick={() => setAlertOpen((open) => !open)}>
+                {alertOpen ? '收起警告' : '显示警告'}
+              </Button>
+              <span className="demo-note">展开时，下方内容同步向下移动。</span>
+            </div>
+            <Alert
+              open={alertOpen}
+              tone="warning"
+              title="调度窗口即将关闭"
+              onClose={() => setAlertOpen(false)}
+            >
+              当前方案仍有 2 个闸门未确认，关闭窗口后将按默认开度执行。
+            </Alert>
+            <div className="alert-push-demo">
+              <div className="alert-push-demo__title">方案明细</div>
+              <p>这段内容位于 Alert 之后，Alert 展开时会被向下推开，收起后回到原位。</p>
+            </div>
+          </div>
+        </PanelCard>
+
+        <PanelCard
+          title="Popconfirm 气泡确认"
+          subtitle="点击按钮，在气泡内确认"
+          extra={<TagBadge type="warn">confirm</TagBadge>}
+        >
+          <div className="demo-block">
+            <p className="overlay-lead">
+              气泡从按钮底部浮现并移动到按钮上方，展开到确认内容所需的尺寸；点击外部或 Esc 取消。
+            </p>
+            <div className="demo-row">
+              <Popconfirm
+                title="删除当前调度方案？"
+                description="删除后无法恢复，当前画布也会被清空。"
+                tone="danger"
+                confirmText="删除"
+                cancelText="保留"
+                onConfirm={() => notify('调度方案已删除')}
+                onCancel={() => notify('已取消删除')}
+              >
+                <Button variant="danger" size="sm">
+                  删除方案
+                </Button>
+              </Popconfirm>
+            </div>
+            <p className="demo-note">确认/取消后气泡按展开路径反向收回。</p>
+          </div>
+        </PanelCard>
+
+        <PanelCard
+          title="Modal 模态弹窗"
+          subtitle="中心淡入、背景虚化"
+          extra={<TagBadge type="info">dialog</TagBadge>}
+        >
+          <div className="demo-block">
+            <p className="overlay-lead">
+              点击后从中心淡入圆角弹窗，背景同时模糊并轻微变暗；关闭时按原路径反向淡出。
+            </p>
+            <div className="overlay-actions">
+              <Button size="sm" onClick={() => setModalOpen(true)}>
+                打开阈值弹窗
+              </Button>
+            </div>
+            <div className="overlay-specs">
+              <TagBadge>blur backdrop</TagBadge>
+              <TagBadge>reverse exit</TagBadge>
+            </div>
+          </div>
+        </PanelCard>
+      </div>
+    </>
+  );
+
   const renderOverlays = () => (
     <>
       <PageHead
@@ -1186,7 +1378,7 @@ export function App() {
         <PanelCard title="全量样式" subtitle="一个入口，适合快速接入">
           <div className="pack-card-body">
             <CodeBlock label="styles.css" code={FULL_STYLE_CODE} />
-            <p className="demo-note">`styles.css` 由 base.css 与 21 份组件样式预拼接，无运行时 CSS-in-JS。</p>
+            <p className="demo-note">`styles.css` 由 base.css 与 25 份组件样式预拼接，无运行时 CSS-in-JS。</p>
           </div>
         </PanelCard>
 
@@ -1308,7 +1500,7 @@ export function App() {
               <i />
               构建通过
             </span>
-            <span className="version-tag">v0.1.0</span>
+            <span className="version-tag">v0.3.0</span>
           </div>
         </header>
 
@@ -1317,6 +1509,7 @@ export function App() {
           {section === 'basic' && renderBasic()}
           {section === 'form' && renderForm()}
           {section === 'data' && renderData()}
+          {section === 'feedback' && renderFeedback()}
           {section === 'overlays' && renderOverlays()}
           {section === 'packaging' && renderPackaging()}
 
@@ -1327,11 +1520,11 @@ export function App() {
         </main>
       </div>
 
-      <div className={`toast${toast ? ' is-visible' : ''}`} role="status" aria-live="polite">
-        {toast && (
+      <div className={`toast${notice ? ' is-visible' : ''}`} role="status" aria-live="polite">
+        {notice && (
           <>
             <CheckIcon />
-            {toast}
+            {notice}
           </>
         )}
       </div>

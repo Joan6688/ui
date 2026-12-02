@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { KeyboardEvent, ReactNode } from 'react';
 import { cx } from '../../utils/cx';
@@ -22,6 +22,10 @@ export interface ModalProps {
   className?: string;
   bodyClassName?: string;
 }
+
+type ModalPhase = 'hidden' | 'entering' | 'open' | 'closing';
+
+const EXIT_DURATION = 300;
 
 function CloseIcon() {
   return (
@@ -49,13 +53,45 @@ export function Modal({
   className,
   bodyClassName,
 }: ModalProps) {
+  const [present, setPresent] = useState(open);
+  const [phase, setPhase] = useState<ModalPhase>(open ? 'entering' : 'hidden');
   const panelRef = useRef<HTMLDivElement>(null);
+  const exitTimer = useRef<number | undefined>(undefined);
   const titleId = useId();
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
   useEffect(() => {
-    if (!open) return;
+    if (open) {
+      window.clearTimeout(exitTimer.current);
+      if (!present) {
+        setPresent(true);
+        setPhase('entering');
+      } else if (phase === 'closing' || phase === 'hidden') {
+        setPhase('entering');
+      }
+      return;
+    }
+
+    if (!present) return;
+
+    setPhase('closing');
+    exitTimer.current = window.setTimeout(() => {
+      setPresent(false);
+      setPhase('hidden');
+    }, EXIT_DURATION);
+
+    return () => window.clearTimeout(exitTimer.current);
+  }, [open]);
+
+  useEffect(() => {
+    if (!present || phase !== 'entering') return;
+    const timer = window.setTimeout(() => setPhase('open'), 30);
+    return () => window.clearTimeout(timer);
+  }, [present, phase]);
+
+  useEffect(() => {
+    if (!present) return;
 
     const previousOverflow = document.body.style.overflow;
     const previousFocus = document.activeElement as HTMLElement | null;
@@ -75,9 +111,9 @@ export function Modal({
       document.removeEventListener('keydown', handleKeyDown);
       previousFocus?.focus?.();
     };
-  }, [open]);
+  }, [present]);
 
-  if (!open || typeof document === 'undefined') return null;
+  if (!present || typeof document === 'undefined') return null;
 
   const handlePanelKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key !== 'Tab' || !panelRef.current) return;
@@ -125,6 +161,7 @@ export function Modal({
   return createPortal(
     <div
       className="fui-modal__mask"
+      data-phase={phase}
       onPointerDown={(event) => {
         if (maskClosable && event.target === event.currentTarget) onClose();
       }}

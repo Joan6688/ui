@@ -7,18 +7,26 @@
   justify-content: center;
   padding: 24px;
   box-sizing: border-box;
-  background: var(--fui-overlay);
-  backdrop-filter: blur(2px);
-  animation: fui-modal-fade 160ms var(--fui-ease);
+  background: rgba(1, 8, 24, 0.56);
+  backdrop-filter: blur(0);
+  opacity: 0;
+  transition:
+    opacity 260ms var(--fui-ease),
+    backdrop-filter 260ms var(--fui-ease);
 }
 
-@keyframes fui-modal-fade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+.fui-modal__mask[data-phase="entering"] {
+  opacity: 0;
+}
+
+.fui-modal__mask[data-phase="open"] {
+  opacity: 1;
+  backdrop-filter: blur(6px);
+}
+
+.fui-modal__mask[data-phase="closing"] {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .fui-modal__panel {
@@ -33,18 +41,16 @@
   box-shadow: var(--fui-shadow-lg);
   font-family: var(--fui-font-sans);
   outline: none;
-  animation: fui-modal-in 180ms var(--fui-ease);
+  opacity: 0;
+  transform: scale(0.96);
+  transition:
+    opacity 220ms var(--fui-ease),
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@keyframes fui-modal-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.985);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+.fui-modal__mask[data-phase="open"] .fui-modal__panel {
+  opacity: 1;
+  transform: scale(1);
 }
 
 .fui-modal__header {
@@ -112,4 +118,11 @@
   background: var(--fui-surface-2);
   border-radius: 0 0 var(--fui-radius-lg) var(--fui-radius-lg);
   flex-shrink: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fui-modal__mask,
+  .fui-modal__panel {
+    transition-duration: 0.01ms;
+  }
 }

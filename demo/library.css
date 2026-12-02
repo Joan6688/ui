@@ -2,9 +2,11 @@
 
 @import '../src/components/Button/Button.css';
 @import '../src/components/ActiveButton/ActiveButton.css';
+@import '../src/components/Alert/Alert.css';
 @import '../src/components/ProgressBar/ProgressBar.css';
 @import '../src/components/TagBadge/TagBadge.css';
 @import '../src/components/TaskStatus/TaskStatus.css';
+@import '../src/components/Tooltip/Tooltip.css';
 @import '../src/components/InfoItem/InfoItem.css';
 @import '../src/components/Input/Input.css';
 @import '../src/components/InputNumber/InputNumber.css';
@@ -16,6 +18,8 @@
 @import '../src/components/LineChart/LineChart.css';
 @import '../src/components/Table/Table.css';
 @import '../src/components/Modal/Modal.css';
+@import '../src/components/Popconfirm/Popconfirm.css';
+@import '../src/components/Toast/Toast.css';
 @import '../src/components/PanelCard/PanelCard.css';
 @import '../src/components/TitleBar/TitleBar.css';
 @import '../src/components/ThresholdForm/ThresholdForm.css';
