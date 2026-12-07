@@ -239,7 +239,8 @@ export function Popconfirm({
                   {cancelText}
                 </Button>
                 <Button
-                  variant={tone === 'danger' ? 'danger' : 'primary'}
+                  variant="primary"
+                  tone={tone === 'danger' ? 'danger' : 'default'}
                   size="sm"
                   onClick={() => {
                     onConfirm?.();

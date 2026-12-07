@@ -21,18 +21,25 @@
   --fui-brand-hover: #4de1ff;
   --fui-brand-active: #00a8cc;
   --fui-brand-soft: rgba(0, 212, 255, 0.14);
+  --fui-brand-active-soft: rgba(0, 212, 255, 0.22);
   --fui-brand-softer: rgba(0, 212, 255, 0.07);
   --fui-brand-ring: rgba(0, 212, 255, 0.26);
 
   --fui-success: #00dc78;
   --fui-success-hover: #3ee896;
+  --fui-success-active: #00b862;
   --fui-success-soft: rgba(0, 220, 120, 0.12);
+  --fui-success-active-soft: rgba(0, 220, 120, 0.22);
   --fui-warning: #ff9632;
   --fui-warning-hover: #ffab55;
+  --fui-warning-active: #e07d1f;
   --fui-warning-soft: rgba(255, 150, 50, 0.12);
+  --fui-warning-active-soft: rgba(255, 150, 50, 0.22);
   --fui-danger: #ff6464;
   --fui-danger-hover: #ff8585;
+  --fui-danger-active: #e04f4f;
   --fui-danger-soft: rgba(255, 100, 100, 0.12);
+  --fui-danger-active-soft: rgba(255, 100, 100, 0.22);
   --fui-info: #4da3ff;
   --fui-info-soft: rgba(77, 163, 255, 0.12);
 
@@ -53,6 +60,7 @@
   --fui-radius-lg: 16px;
   --fui-radius-full: 999px;
 
+  --fui-control-xs: 24px;
   --fui-control-sm: 28px;
   --fui-control-md: 34px;
   --fui-control-lg: 42px;
@@ -77,6 +85,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .fui-button,
+  .fui-switch,
+  .fui-switch__thumb,
   .fui-input,
   .fui-select__trigger,
   .fui-date-picker__trigger,

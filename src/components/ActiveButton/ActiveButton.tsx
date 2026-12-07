@@ -36,7 +36,6 @@ export const ActiveButton = forwardRef<HTMLButtonElement, ActiveButtonProps>(fun
         onActiveChange?.(next);
       }}
     >
-      <span className="fui-chip__dot" aria-hidden="true" />
       {children}
     </button>
   );

@@ -1,0 +1,141 @@
+.fui-switch {
+  --fui-switch-width: 44px;
+  --fui-switch-height: 24px;
+  --fui-switch-thumb: 16px;
+  --fui-switch-travel: 20px;
+  --fui-switch-off-bg: #1e2d44;
+  --fui-switch-off-border: #40536b;
+  --fui-switch-off-thumb: #9fb2c7;
+  --fui-switch-on-bg: var(--fui-brand-active);
+  --fui-switch-on-border: var(--fui-brand-active);
+  --fui-switch-on-thumb: #e8f3fb;
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  width: var(--fui-switch-width);
+  height: var(--fui-switch-height);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--fui-switch-off-border);
+  border-radius: var(--fui-radius-full);
+  background: var(--fui-switch-off-bg);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+  transition:
+    background-color var(--fui-duration) var(--fui-ease),
+    border-color var(--fui-duration) var(--fui-ease),
+    box-shadow var(--fui-duration) var(--fui-ease);
+}
+
+.fui-switch--sm {
+  --fui-switch-width: 36px;
+  --fui-switch-height: 20px;
+  --fui-switch-thumb: 12px;
+  --fui-switch-travel: 16px;
+}
+
+.fui-switch__thumb {
+  position: absolute;
+  top: 50%;
+  left: 3px;
+  z-index: 2;
+  width: var(--fui-switch-thumb);
+  height: var(--fui-switch-thumb);
+  border-radius: var(--fui-radius-full);
+  background: var(--fui-switch-off-thumb);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  transform: translateY(-50%);
+  transition:
+    transform 180ms var(--fui-ease),
+    background-color 180ms var(--fui-ease),
+    box-shadow 180ms var(--fui-ease);
+  pointer-events: none;
+}
+
+/* 切换瞬间轨道内部的一次性微光律动 */
+.fui-switch__pulse {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  background: rgba(232, 243, 251, 0.16);
+  opacity: 0;
+  animation: fui-switch-beat 360ms var(--fui-ease);
+  pointer-events: none;
+}
+
+.fui-switch:hover:not(:disabled) {
+  border-color: #50647d;
+  background: #263850;
+}
+
+.fui-switch:hover:not(:disabled) .fui-switch__thumb {
+  transform: translateY(-50%) scale(1.04);
+}
+
+.fui-switch:active:not(:disabled) {
+  background: #192639;
+  border-color: var(--fui-switch-off-border);
+}
+
+.fui-switch:active:not(:disabled) .fui-switch__thumb {
+  transform: translateY(-50%) scale(1.14, 0.92);
+}
+
+.fui-switch.is-checked {
+  border-color: var(--fui-switch-on-border);
+  background: var(--fui-switch-on-bg);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+
+.fui-switch.is-checked .fui-switch__thumb {
+  background: var(--fui-switch-on-thumb);
+  transform: translate(var(--fui-switch-travel), -50%);
+}
+
+.fui-switch.is-checked:hover:not(:disabled) {
+  border-color: #00b8d9;
+  background: #00b8d9;
+}
+
+.fui-switch.is-checked:hover:not(:disabled) .fui-switch__thumb {
+  transform: translate(var(--fui-switch-travel), -50%) scale(1.04);
+}
+
+.fui-switch.is-checked:active:not(:disabled) {
+  background: #0096b6;
+  border-color: #0096b6;
+}
+
+.fui-switch.is-checked:active:not(:disabled) .fui-switch__thumb {
+  transform: translate(var(--fui-switch-travel), -50%) scale(1.14, 0.92);
+}
+
+@keyframes fui-switch-beat {
+  0% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.fui-switch:focus-visible {
+  outline: 2px solid var(--fui-brand);
+  outline-offset: 2px;
+}
+
+.fui-switch:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fui-switch__pulse {
+    animation: none;
+    opacity: 0;
+  }
+}

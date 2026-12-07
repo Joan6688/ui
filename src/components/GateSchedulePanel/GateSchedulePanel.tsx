@@ -240,7 +240,8 @@ export function GateSchedulePanel({
 
           <div className="fui-gate__footer">
             <Button
-              variant="danger-ghost"
+              variant="ghost"
+              tone="danger"
               size="sm"
               disabled={!current}
               onClick={() => current && onRemove?.(current)}

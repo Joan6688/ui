@@ -7,6 +7,8 @@ export interface ProgressBarProps {
   max?: number;
   showValue?: boolean;
   disabled?: boolean;
+  /** 只读展示（如自动推进的任务进度）：不渲染手柄，也不可拖动。 */
+  readOnly?: boolean;
   onChange?: (value: number) => void;
   'aria-label'?: string;
   className?: string;
@@ -17,6 +19,7 @@ export function ProgressBar({
   max = 100,
   showValue = false,
   disabled = false,
+  readOnly = false,
   onChange,
   'aria-label': ariaLabel = '进度',
   className,
@@ -24,6 +27,7 @@ export function ProgressBar({
   const trackRef = useRef<HTMLDivElement>(null);
   const [dragging, setDragging] = useState(false);
   const percent = Math.max(0, Math.min(100, (value / max) * 100));
+  const interactive = !disabled && !readOnly;
 
   const updateFromClientX = (clientX: number) => {
     const track = trackRef.current;
@@ -70,26 +74,35 @@ export function ProgressBar({
   };
 
   return (
-    <div className={cx('fui-progress', disabled && 'is-disabled', className)}>
+    <div
+      className={cx(
+        'fui-progress',
+        disabled && 'is-disabled',
+        readOnly && 'is-readonly',
+        className,
+      )}
+    >
       <div
         ref={trackRef}
         className={cx('fui-progress__track', dragging && 'is-dragging')}
-        role="slider"
-        tabIndex={disabled ? -1 : 0}
+        role={readOnly ? 'progressbar' : 'slider'}
+        tabIndex={readOnly ? undefined : disabled ? -1 : 0}
         aria-label={ariaLabel}
         aria-valuemin={0}
         aria-valuemax={max}
-        aria-valuenow={value}
+        aria-valuenow={Math.round(value * 10) / 10}
         aria-valuetext={`${Math.round(percent)}%`}
-        aria-disabled={disabled}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
-        onKeyDown={handleKeyDown}
+        aria-disabled={disabled || undefined}
+        onPointerDown={interactive ? handlePointerDown : undefined}
+        onPointerMove={interactive ? handlePointerMove : undefined}
+        onPointerUp={interactive ? handlePointerUp : undefined}
+        onPointerCancel={interactive ? handlePointerUp : undefined}
+        onKeyDown={interactive ? handleKeyDown : undefined}
       >
         <div className="fui-progress__fill" style={{ width: `${percent}%` }} />
-        <div className="fui-progress__handle" style={{ left: `${percent}%` }} />
+        {!readOnly && (
+          <div className="fui-progress__handle" style={{ left: `${percent}%` }} />
+        )}
       </div>
       {showValue && <span className="fui-progress__value">{Math.round(percent)}%</span>}
     </div>

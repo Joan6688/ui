@@ -63,3 +63,11 @@
 .fui-progress.is-disabled .fui-progress__track {
   cursor: not-allowed;
 }
+
+.fui-progress.is-readonly .fui-progress__track {
+  cursor: default;
+}
+
+.fui-progress.is-readonly .fui-progress__handle {
+  display: none;
+}

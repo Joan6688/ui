@@ -15,6 +15,7 @@ export { Popconfirm } from './components/Popconfirm';
 export { ProgressBar } from './components/ProgressBar';
 export { Select } from './components/Select';
 export { StorageCurvePanel } from './components/StorageCurvePanel';
+export { Switch } from './components/Switch';
 export { Table } from './components/Table';
 export { TabGroup } from './components/TabGroup';
 export { TagBadge } from './components/TagBadge';
@@ -26,7 +27,13 @@ export { TitleBar } from './components/TitleBar';
 
 export type { ActiveButtonColor, ActiveButtonProps } from './components/ActiveButton';
 export type { AlertProps, AlertTone } from './components/Alert';
-export type { ButtonProps, ButtonShape, ButtonVariant } from './components/Button';
+export type {
+  ButtonProps,
+  ButtonShape,
+  ButtonSize,
+  ButtonTone,
+  ButtonVariant,
+} from './components/Button';
 export type { DatePickerProps } from './components/DatePicker';
 export type { FormLabelAlign, FormProps } from './components/Form';
 export type { FormItemProps } from './components/FormItem';
@@ -45,6 +52,7 @@ export type {
 export type { ProgressBarProps } from './components/ProgressBar';
 export type { SelectProps } from './components/Select';
 export type { StorageCurvePanelProps } from './components/StorageCurvePanel';
+export type { SwitchProps, SwitchSize } from './components/Switch';
 export type { TableProps } from './components/Table';
 export type { TabGroupProps } from './components/TabGroup';
 export type { TagBadgeProps } from './components/TagBadge';

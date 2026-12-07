@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
-  ActiveButton,
   Alert,
   Button,
   DatePicker,
@@ -18,6 +17,7 @@ import {
   ProgressBar,
   Select,
   StorageCurvePanel,
+  Switch,
   Table,
   TabGroup,
   TagBadge,
@@ -238,7 +238,7 @@ const BUILD_OUTPUT = [
   ['dist/esm/', 'ESM，preserveModules 保留模块边界'],
   ['dist/cjs/', 'CommonJS，.cjs 后缀'],
   ['dist/types/', '完整 .d.ts 类型声明'],
-  ['dist/styles/', 'base.css + 25 份组件样式'],
+  ['dist/styles/', 'base.css + 26 份组件样式'],
 ];
 
 function readSection(): SectionId {
@@ -293,6 +293,65 @@ function SectionHead({
   );
 }
 
+function AutoProgressDemo() {
+  const [value, setValue] = useState(0);
+  const [run, setRun] = useState(0);
+  const duration = 4;
+
+  useEffect(() => {
+    setValue(0);
+    const startedAt = performance.now();
+    const timer = window.setInterval(() => {
+      const next = Math.min(100, ((performance.now() - startedAt) / (duration * 1000)) * 100);
+      setValue(next);
+      if (next >= 100) window.clearInterval(timer);
+    }, 100);
+    return () => window.clearInterval(timer);
+  }, [run]);
+
+  const complete = value >= 100;
+  const percent = complete ? 100 : Math.floor(value);
+  const elapsed = Math.min(duration, (value / 100) * duration);
+  const remaining = Math.max(0, duration - elapsed);
+
+  return (
+    <>
+      <div className={`auto-progress${complete ? ' is-complete' : ''}`}>
+        <div className="progress-block__head">
+          <span className="progress-block__label">
+            自动进行
+            <span className="auto-progress__spinner" aria-hidden="true" />
+          </span>
+          <span className="progress-block__value">{percent}%</span>
+        </div>
+        <ProgressBar
+          value={value}
+          readOnly
+          className="progress-auto"
+          aria-label="自动进度"
+        />
+        <div className="auto-progress__detail">
+          {complete
+            ? `已完成 · 总用时 ${duration.toFixed(1)}s`
+            : `已用 ${elapsed.toFixed(1)}s · 剩余 ${remaining.toFixed(1)}s`}
+        </div>
+      </div>
+      <div className="progress-foot">
+        <span className="demo-note">
+          手动可拖动或按方向键；自动进度按 4 秒完成，悬停查看用时。
+        </span>
+        <Button
+          variant="link"
+          size="sm"
+          onClick={() => setRun((current) => current + 1)}
+        >
+          重播
+        </Button>
+      </div>
+    </>
+  );
+}
+
 export function App() {
   const [section, setSection] = useState<SectionId>(readSection);
   const toast = useToast();
@@ -337,12 +396,10 @@ export function App() {
 
   const [alertOpen, setAlertOpen] = useState(false);
 
-  const [pressedDot, setPressedDot] = useState(true);
-  const [pressedCheck, setPressedCheck] = useState(true);
   const [progress, setProgress] = useState(42);
+  const [switchOn, setSwitchOn] = useState(true);
   const [taskStatus, setTaskStatus] = useState<TaskStatusState>('loading');
   const [taskLabel, setTaskLabel] = useState('正在同步调度方案');
-  const [chips, setChips] = useState({ teal: true, blue: false, amber: false, green: true });
   const [baseInput, setBaseInput] = useState('');
   const [unitInput, setUnitInput] = useState('1200');
   const [password, setPassword] = useState('reservoir2026');
@@ -518,7 +575,7 @@ export function App() {
 
       <div className="stats">
         <div className="stat">
-          <span className="stat-value">25</span>
+          <span className="stat-value">26</span>
           <span className="stat-label">生产组件</span>
         </div>
         <div className="stat">
@@ -619,7 +676,7 @@ export function App() {
             </li>
             <li>
               <CheckIcon />
-              styles.css 与 25 份逐组件 CSS 预构建
+              styles.css 与 26 份逐组件 CSS 预构建
             </li>
             <li>
               <CheckIcon />
@@ -638,109 +695,49 @@ export function App() {
         <PanelCard
           className="span-2"
           title="Button 按钮"
-          subtitle="变体、尺寸、形状与状态"
-          extra={<TagBadge>7 variants</TagBadge>}
+          subtitle="一个按钮的完整点击反馈"
+          extra={<TagBadge>interactive</TagBadge>}
+        >
+          <div className="button-playground">
+            <Button variant="secondary" size="lg">
+              提交
+            </Button>
+            <p className="demo-note">移动指针查看流动灯带，按住按钮查看按下反馈。</p>
+          </div>
+        </PanelCard>
+
+        <PanelCard
+          title="Switch 开关样式"
+          subtitle="单一开关预览"
+          extra={<TagBadge type="info">switch</TagBadge>}
+        >
+          <div className="switch-single">
+            <Switch
+              checked={switchOn}
+              onCheckedChange={setSwitchOn}
+              aria-label="开关样式"
+            />
+          </div>
+        </PanelCard>
+
+        <PanelCard
+          title="ProgressBar 进度"
+          subtitle="手动拖动与自动进行"
+          extra={<TagBadge type="info">2 modes</TagBadge>}
         >
           <div className="demo-block">
-            <div className="specimen-grid">
-              <div className="demo-group">
-                <span className="demo-label">Variant</span>
-                <div className="demo-row">
-                  <Button>主要操作</Button>
-                  <Button variant="secondary">次要操作</Button>
-                  <Button variant="success">成功</Button>
-                  <Button variant="warning">警告</Button>
-                  <Button variant="danger">危险</Button>
-                  <Button variant="ghost">幽灵</Button>
-                </div>
+            <div className="progress-block">
+              <div className="progress-block__head">
+                <span className="progress-block__label">手动拖动</span>
+                <span className="progress-block__value">{Math.round(progress)}%</span>
               </div>
-              <div className="demo-group">
-                <span className="demo-label">Size</span>
-                <div className="demo-row">
-                  <Button size="sm">小尺寸</Button>
-                  <Button size="md">默认尺寸</Button>
-                  <Button size="lg">大尺寸</Button>
-                </div>
-              </div>
-              <div className="demo-group">
-                <span className="demo-label">Shape</span>
-                <div className="demo-row">
-                  <Button
-                    shape="circle"
-                    variant="success"
-                    aria-label="切换在线状态"
-                    pressed={pressedDot}
-                    onPressedChange={setPressedDot}
-                  />
-                  <Button
-                    shape="circle"
-                    variant="warning"
-                    aria-label="切换告警状态"
-                    pressed={!pressedDot}
-                    onPressedChange={(next) => setPressedDot(!next)}
-                  />
-                  <Button
-                    shape="checkbox"
-                    pressed={pressedCheck}
-                    onPressedChange={setPressedCheck}
-                  >
-                    显示图例
-                  </Button>
-                  <Button
-                    shape="checkbox"
-                    variant="success"
-                    pressed={!pressedCheck}
-                    onPressedChange={(next) => setPressedCheck(!next)}
-                  >
-                    自动刷新
-                  </Button>
-                </div>
-              </div>
-              <div className="demo-group">
-                <span className="demo-label">State</span>
-                <div className="demo-row">
-                  <Button disabled>不可用</Button>
-                  <Button variant="secondary" disabled>
-                    禁用次要操作
-                  </Button>
-                </div>
-              </div>
+              <ProgressBar
+                value={progress}
+                onChange={setProgress}
+                aria-label="手动进度"
+              />
             </div>
-            <div className="demo-group">
-              <span className="demo-label">Block</span>
-              <Button variant="secondary" block icon={<PlusIcon />}>
-                整行按钮
-              </Button>
-            </div>
-            <p className="demo-note">
-              主要按钮使用原平台的青色；危险操作保持独立的红色语义。形状为 circle 时仅渲染状态圆点。
-            </p>
-          </div>
-        </PanelCard>
-
-        <PanelCard title="ActiveButton 状态标签" subtitle="轻量的可切换 chip" extra={<TagBadge type="info">chip</TagBadge>}>
-          <div className="demo-block">
-            <div className="demo-row">
-              {(['teal', 'blue', 'amber', 'green'] as const).map((color) => (
-                <ActiveButton
-                  key={color}
-                  color={color}
-                  active={chips[color]}
-                  onActiveChange={(active) => setChips((current) => ({ ...current, [color]: active }))}
-                >
-                  {color === 'teal' ? '方案 A' : color === 'blue' ? '方案 B' : color === 'amber' ? '预泄' : '保坝'}
-                </ActiveButton>
-              ))}
-            </div>
-            <p className="demo-note">既支持父级受控，也可以在未传入 active 时自行维护状态。</p>
-          </div>
-        </PanelCard>
-
-        <PanelCard title="ProgressBar 进度" subtitle="可拖拽的进度控制" extra={<TagBadge type="success">validated</TagBadge>}>
-          <div className="demo-block">
-            <ProgressBar value={progress} showValue onChange={setProgress} aria-label="方案完成度" />
-            <p className="demo-note">当前进度 {progress}% · 支持点击、拖动与方向键调整。</p>
-            <ProgressBar value={62} showValue disabled aria-label="只读进度" />
+            <AutoProgressDemo />
           </div>
         </PanelCard>
 
@@ -767,7 +764,7 @@ export function App() {
                 </Button>
                 <Button
                   size="sm"
-                  variant="success"
+                  tone="success"
                   disabled={taskStatus === 'idle'}
                   onClick={() => {
                     setTaskStatus('success');
@@ -778,7 +775,7 @@ export function App() {
                 </Button>
                 <Button
                   size="sm"
-                  variant="danger"
+                  tone="danger"
                   disabled={taskStatus === 'idle'}
                   onClick={() => {
                     setTaskStatus('error');
@@ -806,21 +803,15 @@ export function App() {
         <PanelCard title="TagBadge 标签" subtitle="五种语义色调">
           <div className="demo-block">
             <div className="tag-cloud">
-              <TagBadge dot>默认</TagBadge>
-              <TagBadge type="info" dot>
-                信息
-              </TagBadge>
-              <TagBadge type="success" dot>
-                正常
-              </TagBadge>
-              <TagBadge type="warn" dot>
-                预警
-              </TagBadge>
-              <TagBadge type="danger" dot>
-                紧急
-              </TagBadge>
+              <TagBadge>默认</TagBadge>
+              <TagBadge type="info">信息</TagBadge>
+              <TagBadge type="success">正常</TagBadge>
+              <TagBadge type="warn">预警</TagBadge>
+              <TagBadge type="danger">紧急</TagBadge>
             </div>
-            <p className="demo-note">标签高度统一为 22px，默认带 1px 同色系描边，可选用状态圆点。</p>
+            <p className="demo-note">
+              标签高度统一为 22px，默认带 1px 同色系描边，不显示状态圆点。
+            </p>
           </div>
         </PanelCard>
 
@@ -1180,7 +1171,7 @@ export function App() {
               <Button size="sm" onClick={() => runToast('success')}>
                 同步成功
               </Button>
-              <Button size="sm" variant="danger" onClick={() => runToast('error')}>
+              <Button size="sm" tone="danger" onClick={() => runToast('error')}>
                 同步失败
               </Button>
             </div>
@@ -1238,7 +1229,7 @@ export function App() {
                 onConfirm={() => notify('调度方案已删除')}
                 onCancel={() => notify('已取消删除')}
               >
-                <Button variant="danger" size="sm">
+                <Button tone="danger" size="sm">
                   删除方案
                 </Button>
               </Popconfirm>
@@ -1378,7 +1369,7 @@ export function App() {
         <PanelCard title="全量样式" subtitle="一个入口，适合快速接入">
           <div className="pack-card-body">
             <CodeBlock label="styles.css" code={FULL_STYLE_CODE} />
-            <p className="demo-note">`styles.css` 由 base.css 与 25 份组件样式预拼接，无运行时 CSS-in-JS。</p>
+            <p className="demo-note">`styles.css` 由 base.css 与 26 份组件样式预拼接，无运行时 CSS-in-JS。</p>
           </div>
         </PanelCard>
 

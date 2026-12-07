@@ -1,49 +1,166 @@
+/* Button ------------------------------------------------------------------
+ * 六个正交维度：variant（层级）/ tone（语义色）/ size / shape / 状态 / 布局与内容。
+ * 组件只负责「动作」；复选、单选、状态圆点不属于按钮形状。
+ */
+
+@property --fui-button-ring-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
 .fui-button {
+  --fui-button-height: var(--fui-control-md);
+  --fui-button-padding: 14px;
+  --fui-button-font: 13px;
+  --fui-button-gap: 6px;
+  --fui-button-icon: 14px;
+  --fui-button-radius: var(--fui-radius-sm);
+
   --fui-button-accent: var(--fui-brand);
+  --fui-button-accent-hover: var(--fui-brand-hover);
+  --fui-button-accent-active: var(--fui-brand-active);
+  --fui-button-soft: var(--fui-brand-soft);
+  --fui-button-active-soft: var(--fui-brand-active-soft);
+  --fui-button-outline: rgba(0, 212, 255, 0.42);
+  --fui-button-ring-base: var(--fui-button-outline);
+
+  --fui-button-bg: var(--fui-brand);
+  --fui-button-bg-hover: var(--fui-brand-hover);
+  --fui-button-bg-active: var(--fui-brand-active);
+  --fui-button-fg: var(--fui-text-inverse);
+  --fui-button-fg-hover: var(--fui-text-inverse);
+  --fui-button-border: transparent;
+  --fui-button-border-hover: transparent;
+  --fui-button-shadow: var(--fui-shadow-xs);
+
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: var(--fui-button-gap);
   box-sizing: border-box;
-  border: 1px solid transparent;
-  border-radius: var(--fui-radius-sm);
+  height: var(--fui-button-height);
+  padding: 0 var(--fui-button-padding);
+  border: 1px solid var(--fui-button-border);
+  border-radius: var(--fui-button-radius);
+  background: var(--fui-button-bg);
+  box-shadow: var(--fui-button-shadow);
+  color: var(--fui-button-fg);
   font-family: var(--fui-font-sans);
+  font-size: var(--fui-button-font);
   font-weight: 500;
   line-height: 1;
   letter-spacing: 0;
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
   transition:
     background-color var(--fui-duration) var(--fui-ease),
     border-color var(--fui-duration) var(--fui-ease),
     color var(--fui-duration) var(--fui-ease),
-    box-shadow var(--fui-duration) var(--fui-ease);
+    box-shadow var(--fui-duration) var(--fui-ease),
+    transform 120ms var(--fui-ease);
 }
 
-.fui-button:focus-visible {
-  outline: 2px solid var(--fui-brand);
-  outline-offset: 2px;
+/* 悬停时沿按钮边缘流动的语义色灯带：底层常驻描边，上层高光弧缓慢流动 */
+.fui-button::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: 1;
+  box-sizing: border-box;
+  padding: 2px;
+  border-radius: calc(var(--fui-button-radius) + 1px);
+  background:
+    conic-gradient(
+      from var(--fui-button-ring-angle),
+      transparent 0deg 190deg,
+      var(--fui-button-soft) 225deg,
+      var(--fui-button-accent) 285deg,
+      var(--fui-button-accent-hover) 308deg,
+      var(--fui-button-outline) 330deg,
+      transparent 348deg
+    ),
+    var(--fui-button-ring-base);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  filter: drop-shadow(0 0 4px var(--fui-button-outline))
+    drop-shadow(0 0 12px var(--fui-button-soft));
+  pointer-events: none;
+  transition: opacity 180ms var(--fui-ease);
+}
+
+/* Size ------------------------------------------------------------------- */
+
+.fui-button--xs {
+  --fui-button-height: var(--fui-control-xs);
+  --fui-button-padding: 8px;
+  --fui-button-font: 11.5px;
+  --fui-button-gap: 4px;
+  --fui-button-icon: 12px;
 }
 
 .fui-button--sm {
-  height: var(--fui-control-sm);
-  padding: 0 10px;
-  border-radius: var(--fui-radius-xs);
-  font-size: 12px;
+  --fui-button-height: var(--fui-control-sm);
+  --fui-button-padding: 10px;
+  --fui-button-font: 12px;
+  --fui-button-gap: 5px;
+  --fui-button-icon: 13px;
 }
 
 .fui-button--md {
-  height: var(--fui-control-md);
-  padding: 0 14px;
-  font-size: 13px;
+  --fui-button-height: var(--fui-control-md);
+  --fui-button-padding: 14px;
+  --fui-button-font: 13px;
+  --fui-button-gap: 6px;
+  --fui-button-icon: 14px;
 }
 
 .fui-button--lg {
-  height: var(--fui-control-lg);
-  padding: 0 20px;
-  border-radius: 10px;
-  font-size: 14px;
+  --fui-button-height: var(--fui-control-lg);
+  --fui-button-padding: 20px;
+  --fui-button-font: 14px;
+  --fui-button-gap: 7px;
+  --fui-button-icon: 16px;
+}
+
+/* Shape ------------------------------------------------------------------ */
+
+.fui-button--shape-default {
+  --fui-button-radius: var(--fui-radius-sm);
+}
+
+.fui-button--shape-square {
+  --fui-button-radius: 0;
+}
+
+.fui-button--shape-pill,
+.fui-button--shape-circle {
+  --fui-button-radius: var(--fui-radius-full);
+}
+
+.fui-button--shape-circle {
+  width: var(--fui-button-height);
+  padding: 0;
+  flex: none;
+}
+
+/* Layout & content ------------------------------------------------------- */
+
+.fui-button--icon-only {
+  width: var(--fui-button-height);
+  padding: 0;
+  flex: none;
 }
 
 .fui-button--block {
@@ -51,197 +168,199 @@
 }
 
 .fui-button__icon {
+  position: relative;
+  z-index: 2;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex: none;
+  font-size: var(--fui-button-icon);
 }
 
 .fui-button__icon svg {
-  width: 14px;
-  height: 14px;
+  width: 1em;
+  height: 1em;
 }
 
-.fui-button:not(.fui-button--circle):not(.fui-button--checkbox).fui-button--primary {
-  background: var(--fui-brand);
-  color: var(--fui-text-inverse);
-  box-shadow: var(--fui-shadow-xs);
+.fui-button__label {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
 }
 
-.fui-button:not(.fui-button--circle):not(.fui-button--checkbox).fui-button--primary:hover:not(:disabled) {
-  background: var(--fui-brand-hover);
+/* Tone ------------------------------------------------------------------- */
+
+.fui-button--tone-default {
+  --fui-button-accent: var(--fui-brand);
+  --fui-button-accent-hover: var(--fui-brand-hover);
+  --fui-button-accent-active: var(--fui-brand-active);
+  --fui-button-soft: var(--fui-brand-soft);
+  --fui-button-active-soft: var(--fui-brand-active-soft);
+  --fui-button-outline: rgba(0, 212, 255, 0.42);
 }
 
-.fui-button:not(.fui-button--circle):not(.fui-button--checkbox).fui-button--primary:active:not(:disabled) {
-  background: var(--fui-brand-active);
+.fui-button--tone-success {
+  --fui-button-accent: var(--fui-success);
+  --fui-button-accent-hover: var(--fui-success-hover);
+  --fui-button-accent-active: var(--fui-success-active);
+  --fui-button-soft: var(--fui-success-soft);
+  --fui-button-active-soft: var(--fui-success-active-soft);
+  --fui-button-outline: rgba(0, 220, 120, 0.42);
 }
 
-.fui-button:not(.fui-button--circle):not(.fui-button--checkbox).fui-button--secondary {
-  background: var(--fui-surface);
-  border-color: var(--fui-border-strong);
-  color: var(--fui-text);
-  box-shadow: var(--fui-shadow-xs);
+.fui-button--tone-warning {
+  --fui-button-accent: var(--fui-warning);
+  --fui-button-accent-hover: var(--fui-warning-hover);
+  --fui-button-accent-active: var(--fui-warning-active);
+  --fui-button-soft: var(--fui-warning-soft);
+  --fui-button-active-soft: var(--fui-warning-active-soft);
+  --fui-button-outline: rgba(255, 150, 50, 0.42);
 }
 
-.fui-button:not(.fui-button--circle):not(.fui-button--checkbox).fui-button--secondary:hover:not(:disabled) {
-  background: var(--fui-surface-2);
-  border-color: var(--fui-border-hover);
+.fui-button--tone-danger {
+  --fui-button-accent: var(--fui-danger);
+  --fui-button-accent-hover: var(--fui-danger-hover);
+  --fui-button-accent-active: var(--fui-danger-active);
+  --fui-button-soft: var(--fui-danger-soft);
+  --fui-button-active-soft: var(--fui-danger-active-soft);
+  --fui-button-outline: rgba(255, 100, 100, 0.42);
 }
 
-.fui-button:not(.fui-button--circle):not(.fui-button--checkbox).fui-button--success {
-  background: var(--fui-success);
-  color: var(--fui-text-inverse);
-  box-shadow: var(--fui-shadow-xs);
+/* Variant ---------------------------------------------------------------- */
+
+.fui-button--primary {
+  --fui-button-bg: var(--fui-button-accent);
+  --fui-button-bg-hover: var(--fui-button-accent-hover);
+  --fui-button-bg-active: var(--fui-button-accent-active);
+  --fui-button-fg: var(--fui-text-inverse);
+  --fui-button-fg-hover: var(--fui-text-inverse);
+  --fui-button-border: transparent;
+  --fui-button-border-hover: transparent;
+  --fui-button-shadow: var(--fui-shadow-xs);
+  --fui-button-ring-base: transparent;
 }
 
-.fui-button:not(.fui-button--circle):not(.fui-button--checkbox).fui-button--success:hover:not(:disabled) {
-  background: var(--fui-success-hover);
+.fui-button--secondary {
+  --fui-button-bg: transparent;
+  --fui-button-bg-hover: var(--fui-button-soft);
+  --fui-button-bg-active: var(--fui-button-active-soft);
+  --fui-button-fg: var(--fui-button-accent);
+  --fui-button-fg-hover: var(--fui-button-accent-hover);
+  --fui-button-border: var(--fui-button-outline);
+  --fui-button-border-hover: var(--fui-button-accent);
+  --fui-button-shadow: none;
 }
 
-.fui-button:not(.fui-button--circle):not(.fui-button--checkbox).fui-button--warning {
-  background: var(--fui-warning);
-  color: var(--fui-text-inverse);
-  box-shadow: var(--fui-shadow-xs);
+.fui-button--ghost {
+  --fui-button-bg: transparent;
+  --fui-button-bg-hover: var(--fui-button-soft);
+  --fui-button-bg-active: var(--fui-button-active-soft);
+  --fui-button-fg: var(--fui-button-accent);
+  --fui-button-fg-hover: var(--fui-button-accent-hover);
+  --fui-button-border: transparent;
+  --fui-button-border-hover: transparent;
+  --fui-button-shadow: none;
 }
 
-.fui-button:not(.fui-button--circle):not(.fui-button--checkbox).fui-button--warning:hover:not(:disabled) {
-  background: var(--fui-warning-hover);
+.fui-button--link {
+  --fui-button-bg: transparent;
+  --fui-button-bg-hover: transparent;
+  --fui-button-bg-active: transparent;
+  --fui-button-fg: var(--fui-button-accent);
+  --fui-button-fg-hover: var(--fui-button-accent-hover);
+  --fui-button-border: transparent;
+  --fui-button-border-hover: transparent;
+  --fui-button-shadow: none;
+  padding-left: 2px;
+  padding-right: 2px;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--fui-button-outline);
 }
 
-.fui-button:not(.fui-button--circle):not(.fui-button--checkbox).fui-button--danger {
-  background: var(--fui-danger);
-  color: var(--fui-text-inverse);
-  box-shadow: var(--fui-shadow-xs);
+/* State ------------------------------------------------------------------ */
+
+.fui-button:hover:not(:disabled) {
+  background: var(--fui-button-bg-hover);
+  border-color: var(--fui-button-border-hover);
+  color: var(--fui-button-fg-hover);
 }
 
-.fui-button:not(.fui-button--circle):not(.fui-button--checkbox).fui-button--danger:hover:not(:disabled) {
-  background: var(--fui-danger-hover);
+.fui-button:hover:not(:disabled)::before {
+  opacity: 1;
+  animation: fui-button-ring-flow 2.4s linear infinite;
 }
 
-.fui-button:not(.fui-button--circle):not(.fui-button--checkbox).fui-button--ghost {
-  background: transparent;
-  color: var(--fui-text-2);
+.fui-button--secondary:hover:not(:disabled) {
+  box-shadow: inset 0 0 12px var(--fui-button-soft);
 }
 
-.fui-button:not(.fui-button--circle):not(.fui-button--checkbox).fui-button--ghost:hover:not(:disabled) {
-  background: var(--fui-surface-3);
-  color: var(--fui-text);
+.fui-button:active:not(:disabled) {
+  background: var(--fui-button-bg-active);
+  transform: translateY(1px);
 }
 
-.fui-button:not(.fui-button--circle):not(.fui-button--checkbox).fui-button--danger-ghost {
-  background: transparent;
-  color: var(--fui-danger);
+.fui-button:active:not(:disabled)::before {
+  animation-duration: 0.9s;
+  filter: drop-shadow(0 0 6px var(--fui-button-accent))
+    drop-shadow(0 0 18px var(--fui-button-soft));
 }
 
-.fui-button:not(.fui-button--circle):not(.fui-button--checkbox).fui-button--danger-ghost:hover:not(:disabled) {
-  background: var(--fui-danger-soft);
-  color: var(--fui-danger);
+.fui-button--secondary:active:not(:disabled) {
+  box-shadow: inset 0 0 16px var(--fui-button-soft);
+}
+
+.fui-button--link:hover:not(:disabled) {
+  text-decoration-color: currentColor;
+}
+
+.fui-button:focus-visible {
+  outline: 2px solid var(--fui-button-accent);
+  outline-offset: 2px;
 }
 
 .fui-button:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+  box-shadow: none;
 }
 
-.fui-button--checkbox {
-  height: 32px;
-  padding: 0 10px;
-  gap: 8px;
-  background: var(--fui-surface);
-  border-color: var(--fui-border-strong);
-  color: var(--fui-text-2);
+.fui-button.is-loading {
+  cursor: progress;
 }
 
-.fui-button--checkbox.fui-button--lg {
-  height: 38px;
-}
-
-.fui-button--checkbox.fui-button--sm {
-  height: 28px;
-}
-
-.fui-button--checkbox:hover:not(:disabled) {
-  border-color: var(--fui-border-hover);
-  color: var(--fui-text);
-}
-
-.fui-button--checkbox.is-pressed {
-  background: var(--fui-brand-soft);
-  border-color: var(--fui-brand);
-  color: var(--fui-brand);
-}
-
-.fui-button__check {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 15px;
-  height: 15px;
-  flex-shrink: 0;
-  border: 1px solid var(--fui-border-strong);
-  border-radius: 4px;
-  background: var(--fui-surface);
-  color: var(--fui-text-inverse);
-  transition:
-    background-color var(--fui-duration) var(--fui-ease),
-    border-color var(--fui-duration) var(--fui-ease);
-}
-
-.fui-button.is-pressed .fui-button__check {
-  background: var(--fui-brand);
-  border-color: var(--fui-brand);
-}
-
-.fui-button--circle {
-  width: 20px;
-  height: 20px;
-  padding: 0;
-  border: 1.5px solid var(--fui-border-strong);
+.fui-button__spinner {
+  position: relative;
+  z-index: 2;
+  width: var(--fui-button-icon);
+  height: var(--fui-button-icon);
+  flex: none;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
   border-radius: var(--fui-radius-full);
-  background: transparent;
+  animation: fui-button-spin 720ms linear infinite;
 }
 
-.fui-button--circle::after {
-  content: '';
-  width: 8px;
-  height: 8px;
-  border-radius: var(--fui-radius-full);
-  background: var(--fui-border-strong);
-  transition:
-    background-color var(--fui-duration) var(--fui-ease),
-    transform var(--fui-duration) var(--fui-ease);
+@keyframes fui-button-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
-.fui-button--circle:hover:not(:disabled) {
-  border-color: var(--fui-button-accent);
+@keyframes fui-button-ring-flow {
+  to {
+    --fui-button-ring-angle: 360deg;
+  }
 }
 
-.fui-button--circle:hover:not(:disabled)::after {
-  background: var(--fui-button-accent);
-}
+@media (prefers-reduced-motion: reduce) {
+  .fui-button::before {
+    animation: none;
+  }
 
-.fui-button--circle.is-pressed {
-  border-color: var(--fui-button-accent);
-  background: transparent;
-}
-
-.fui-button--circle.is-pressed::after {
-  background: var(--fui-button-accent);
-  transform: scale(1.15);
-}
-
-.fui-button--circle.fui-button--success {
-  --fui-button-accent: var(--fui-success);
-}
-
-.fui-button--circle.fui-button--warning {
-  --fui-button-accent: var(--fui-warning);
-}
-
-.fui-button--circle.fui-button--danger {
-  --fui-button-accent: var(--fui-danger);
-}
-
-.fui-button--circle.fui-button--secondary,
-.fui-button--circle.fui-button--ghost {
-  --fui-button-accent: var(--fui-text-2);
+  .fui-button__spinner {
+    animation-duration: 1.6s;
+  }
 }

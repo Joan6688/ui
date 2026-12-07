@@ -35,6 +35,7 @@ const expected = [
   'Modal',
   'ThresholdForm',
   'StorageCurvePanel',
+  'Switch',
   'GateSchedulePanel',
   'TitleBar',
   'PanelCard',

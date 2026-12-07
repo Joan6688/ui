@@ -669,6 +669,250 @@ a {
   gap: 20px 28px;
 }
 
+/* Button playground ------------------------------------------------------- */
+
+.button-playground {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 180px;
+}
+
+.button-playground .fui-button {
+  --fui-button-radius: var(--fui-radius-md);
+  min-width: 148px;
+}
+
+.button-playground .demo-note {
+  text-align: center;
+}
+
+/* ProgressBar demo -------------------------------------------------------- */
+
+.progress-block,
+.auto-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.progress-block__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.progress-block__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fui-text-3);
+  font-size: 11px;
+}
+
+.progress-block__value {
+  color: var(--fui-text-2);
+  font-family: var(--fui-font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  transition: color 200ms var(--fui-ease);
+}
+
+.progress-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.progress-auto .fui-progress__fill {
+  transition: width 140ms linear;
+}
+
+.auto-progress__spinner {
+  box-sizing: border-box;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid rgba(0, 212, 255, 0.22);
+  border-top-color: var(--fui-brand);
+  border-radius: var(--fui-radius-full);
+  animation: auto-progress-spin 0.85s linear infinite;
+  transition: opacity 200ms var(--fui-ease);
+}
+
+/* 与推进方向一致：左深右亮，颜色取自系统品牌青 */
+.auto-progress .fui-progress__fill {
+  background: linear-gradient(
+    90deg,
+    rgba(0, 140, 180, 0.85) 0%,
+    var(--fui-brand) 58%,
+    var(--fui-brand-hover) 100%
+  );
+  overflow: hidden;
+}
+
+/* 律动亮斑：沿填充方向从左到右循环扫过 */
+.auto-progress .fui-progress__fill::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -32%;
+  width: 30%;
+  min-width: 18px;
+  max-width: 88px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(180, 245, 255, 0.35) 28%,
+    rgba(255, 255, 255, 0.95) 50%,
+    rgba(180, 245, 255, 0.35) 72%,
+    transparent 100%
+  );
+  filter: drop-shadow(0 0 3px rgba(200, 250, 255, 0.8));
+  animation: auto-progress-shine 1.9s linear infinite;
+}
+
+.auto-progress.is-complete .fui-progress__fill::before {
+  opacity: 0;
+  animation: none;
+}
+
+.auto-progress__detail {
+  min-height: 13px;
+  color: var(--fui-text-3);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  transform: translateY(-2px);
+  transition:
+    opacity 180ms var(--fui-ease),
+    transform 180ms var(--fui-ease);
+}
+
+.auto-progress:hover .auto-progress__detail {
+  opacity: 1;
+  transform: none;
+}
+
+.auto-progress.is-complete .auto-progress__spinner {
+  opacity: 0;
+  animation: none;
+}
+
+.auto-progress.is-complete .progress-block__value {
+  color: #c8f7ff;
+  animation: auto-progress-value-flash 620ms var(--fui-ease);
+}
+
+.auto-progress.is-complete .fui-progress__track {
+  animation: auto-progress-pulse 620ms var(--fui-ease);
+}
+
+.auto-progress.is-complete .fui-progress__fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(235, 255, 255, 0.6) 50%,
+    transparent 100%
+  );
+  transform: translateX(-100%);
+  animation: auto-progress-sweep 680ms var(--fui-ease);
+}
+
+@keyframes auto-progress-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes auto-progress-shine {
+  0% {
+    left: -32%;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes auto-progress-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(0, 212, 255, 0.3);
+  }
+  55% {
+    box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.1);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(0, 212, 255, 0);
+  }
+}
+
+@keyframes auto-progress-sweep {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes auto-progress-value-flash {
+  0% {
+    color: var(--fui-text-2);
+    text-shadow: none;
+  }
+  30% {
+    color: #dcfbff;
+    text-shadow: 0 0 8px rgba(0, 212, 255, 0.5);
+  }
+  100% {
+    color: #c8f7ff;
+    text-shadow: 0 0 5px rgba(0, 212, 255, 0.18);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auto-progress__spinner {
+    animation: none;
+  }
+
+  .auto-progress .fui-progress__fill::before {
+    animation: none;
+    opacity: 0;
+  }
+
+  .auto-progress.is-complete .progress-block__value,
+  .auto-progress.is-complete .fui-progress__track {
+    animation: none;
+  }
+
+  .auto-progress.is-complete .fui-progress__fill::after {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* Switch demo ------------------------------------------------------------- */
+
+.switch-single {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 140px;
+}
+
 .field-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1291,4 +1535,35 @@ a {
   .toast {
     transition: none;
   }
+}
+
+/* Unified demo button skin ------------------------------------------------ */
+/* 演示站强制所有 Button 统一为参考按钮的透明青描边外观；只保留原文本与尺寸。 */
+
+body .fui-button {
+  --fui-button-bg: transparent;
+  --fui-button-bg-hover: var(--fui-brand-soft);
+  --fui-button-bg-active: var(--fui-brand-active-soft);
+  --fui-button-fg: var(--fui-brand);
+  --fui-button-fg-hover: var(--fui-brand-hover);
+  --fui-button-border: rgba(0, 212, 255, 0.42);
+  --fui-button-border-hover: var(--fui-brand);
+  --fui-button-shadow: none;
+  --fui-button-accent: var(--fui-brand);
+  --fui-button-accent-hover: var(--fui-brand-hover);
+  --fui-button-accent-active: var(--fui-brand-active);
+  --fui-button-soft: var(--fui-brand-soft);
+  --fui-button-active-soft: var(--fui-brand-active-soft);
+  --fui-button-outline: rgba(0, 212, 255, 0.42);
+  --fui-button-ring-base: rgba(0, 212, 255, 0.42);
+  --fui-button-radius: var(--fui-radius-md);
+  text-decoration: none;
+}
+
+body .fui-button:hover:not(:disabled) {
+  box-shadow: inset 0 0 12px var(--fui-button-soft);
+}
+
+body .fui-button:active:not(:disabled) {
+  box-shadow: inset 0 0 16px var(--fui-button-soft);
 }

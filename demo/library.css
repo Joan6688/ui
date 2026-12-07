@@ -1,9 +1,9 @@
 @import '../src/styles/base.css';
 
 @import '../src/components/Button/Button.css';
-@import '../src/components/ActiveButton/ActiveButton.css';
 @import '../src/components/Alert/Alert.css';
 @import '../src/components/ProgressBar/ProgressBar.css';
+@import '../src/components/Switch/Switch.css';
 @import '../src/components/TagBadge/TagBadge.css';
 @import '../src/components/TaskStatus/TaskStatus.css';
 @import '../src/components/Tooltip/Tooltip.css';

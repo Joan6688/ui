@@ -29,14 +29,6 @@
   outline-offset: 2px;
 }
 
-.fui-chip__dot {
-  width: 6px;
-  height: 6px;
-  border-radius: var(--fui-radius-full);
-  background: var(--fui-border-strong);
-  transition: background-color var(--fui-duration) var(--fui-ease);
-}
-
 .fui-chip:hover:not(:disabled) {
   border-color: var(--fui-border-hover);
   color: var(--fui-text);
@@ -46,10 +38,6 @@
   background: var(--fui-chip-soft);
   border-color: var(--fui-chip-border);
   color: var(--fui-chip-accent);
-}
-
-.fui-chip.is-active .fui-chip__dot {
-  background: var(--fui-chip-accent);
 }
 
 .fui-chip--blue {

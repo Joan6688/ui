@@ -40,7 +40,7 @@ export function Overview() {
 }
 ```
 
-`styles.css` 是 base 令牌与 25 份组件样式的合集，适合快速接入。
+`styles.css` 是 base 令牌与 26 份组件样式的合集，适合快速接入。
 
 ### 按需样式
 
@@ -83,7 +83,7 @@ import 'flood-control-ui/styles/button.css';
 
 | 分组 | 组件 |
 | --- | --- |
-| 基础 | `Button` `ActiveButton` `ProgressBar` `TaskStatus` `TagBadge` `InfoItem` `TitleBar` `PanelCard` |
+| 基础 | `Button` `ActiveButton` `Switch` `ProgressBar` `TaskStatus` `TagBadge` `InfoItem` `TitleBar` `PanelCard` |
 | 表单 | `Input` `InputNumber` `Select` `DatePicker` `Form` `FormItem` |
 | 数据 | `TabGroup` `LineChart` `Table` |
 | 反馈 | `Tooltip` `Alert` `Popconfirm` `ToastProvider` + `useToast` |
@@ -98,6 +98,163 @@ const [value, setValue] = useState('default');
 ```
 
 `Table` 的选择、`Modal` 的开关、`DatePicker` 的值、`ProgressBar` 的进度都遵循同一套 `value` + `onChange` / `open` + `onClose` 约定。`ActiveButton` 与 `Table` 在未传入受控值时也提供内部状态作为兜底。
+
+## Button
+
+按钮只表达「做什么」，不表达「选什么」。复选、单选与状态圆点分别属于选择控件和状态指示，不再作为按钮的形状出现。
+
+### 六个维度
+
+| 维度 | Prop | 取值 | 默认值 |
+| --- | --- | --- | --- |
+| 视觉层级 | `variant` | `primary` / `secondary` / `ghost` / `link` | `primary` |
+| 语义色 | `tone` | `default` / `success` / `warning` / `danger` | `default` |
+| 尺寸 | `size` | `xs` / `sm` / `md` / `lg` | `md` |
+| 轮廓 | `shape` | `default` / `square` / `pill` / `circle` | `default` |
+| 状态 | `loading` / `disabled` | `boolean` | `false` |
+| 布局与内容 | `block` / `icon` / `children` | 见下表 | — |
+
+层级与语义色是正交的：`variant` 决定填充方式，`tone` 只决定色相，两者可以任意组合。
+
+| variant | 视觉 | 使用场景 |
+| --- | --- | --- |
+| `primary` | 品牌青实心填充 | 页面或弹窗的主操作 |
+| `secondary` | 透明底 + 青色描边 + 青色文字 | 次一级操作，与主操作并排 |
+| `ghost` | 无底色无描边，青色文字；悬停出现浅色底 | 工具栏、卡片内操作 |
+| `link` | 青色下划线文字 | 跳转、查看详情等最低优先级动作 |
+
+`tone="default"` 使用品牌青；`success` / `warning` / `danger` 只改色相，不改变层级。例如 `variant="secondary" tone="danger"` 是红色描边的次要操作，`variant="ghost" tone="danger"` 是红色文字的危险操作。
+
+### 尺寸与形状
+
+| size | 高度 | 典型场景 |
+| --- | --- | --- |
+| `xs` | 24px | 表格行内、密集工具栏 |
+| `sm` | 28px | 表格操作列、弹窗内 |
+| `md` | 34px | 常规表单 |
+| `lg` | 42px | 页面底部主提交 |
+
+`shape` 只负责几何轮廓：`default` 为 8px 圆角，`square` 为直角，`pill` 为胶囊，`circle` 为圆形。`circle` 仅用于纯图标按钮，并应提供 `aria-label`。
+
+### 状态
+
+| 状态 | 触发 | 表现 |
+| --- | --- | --- |
+| Default | — | 当前层级与语义色 |
+| Hover | 指针悬停 | 实心提亮；描边与文字出现浅色底；边缘出现语义色流光 |
+| Active | 按下 | 切换到 active 色调，整体下压 1px，流光加速 |
+| Focus | 键盘 Tab | 2px 语义色轮廓，向外偏移 2px |
+| Loading | `loading` | spinner 替代图标，设置 `aria-busy`，阻止重复提交 |
+| Disabled | `disabled` | 45% 不透明度，不可聚焦 |
+
+`loading` 不会把按钮变成原生的 `disabled`：按钮仍保持焦点与可读性，点击在事件处理里被拦截；确实需要同时禁用时再传 `disabled`。
+
+### 布局与内容
+
+| 组合 | 写法 |
+| --- | --- |
+| 纯文字 | `<Button>保存</Button>` |
+| 图标 + 文字 | `<Button icon={<PlusIcon />}>新建调度</Button>` |
+| 纯图标 | `<Button icon={<PlusIcon />} aria-label="新建调度" />` |
+| 整行 | `<Button block>提交</Button>` |
+
+不传 `children` 时自动进入纯图标模式，宽度等于按钮高度。
+
+### 示例
+
+```tsx
+<Button variant="secondary" tone="danger" icon={<TrashIcon />}>
+  删除方案
+</Button>
+
+<Button tone="success" loading loadingText="保存中">
+  保存
+</Button>
+
+<Button variant="link" onClick={openDetail}>
+  查看详情
+</Button>
+
+<Button shape="circle" icon={<PlusIcon />} aria-label="新建调度" />
+```
+
+### Props
+
+| Prop | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `variant` | `'primary' / 'secondary' / 'ghost' / 'link'` | `'primary'` | 视觉层级 |
+| `tone` | `'default' / 'success' / 'warning' / 'danger'` | `'default'` | 语义色 |
+| `size` | `'xs' / 'sm' / 'md' / 'lg'` | `'md'` | 尺寸 |
+| `shape` | `'default' / 'square' / 'pill' / 'circle'` | `'default'` | 轮廓；`circle` 仅纯图标 |
+| `block` | `boolean` | `false` | 占满可用宽度 |
+| `loading` | `boolean` | `false` | 加载中，阻止重复提交 |
+| `loadingText` | `string` | 无 | 加载中替换的文案 |
+| `icon` | `ReactNode` | 无 | 前置图标 |
+| `children` | `ReactNode` | 无 | 按钮文案；为空时渲染纯图标按钮 |
+
+其余属性透传给原生 `<button>`，`ref` 指向按钮元素。
+
+### 从旧版迁移
+
+| 旧写法 | 新写法 |
+| --- | --- |
+| `variant="success"` | `variant="primary" tone="success"` |
+| `variant="warning"` | `variant="primary" tone="warning"` |
+| `variant="danger"` | `variant="primary" tone="danger"` |
+| `variant="danger-ghost"` | `variant="ghost" tone="danger"` |
+| `shape="checkbox"` | 不再属于 Button，选择控件请使用 `ActiveButton` 或表单组件 |
+| `shape="circle"` 状态圆点 | 不再属于 Button，状态指示请使用 `TagBadge dot` |
+
+> 演示站目前通过 `demo/demo.css` 强制所有 Button 使用统一的青描边外观，只保留各自尺寸与文案；组件本身的 `variant` / `tone` API 不变。
+
+## ProgressBar
+
+同一套轨道与填充支持两种形态：
+
+| 形态 | 用法 | 行为 |
+| --- | --- | --- |
+| 手动 | `value` + `onChange` | 拖动手柄、点击轨道、方向键 / Home / End 调整 |
+| 自动 | `value` + `readOnly` | 仅展示进度，不渲染手柄、不可拖动；由业务侧驱动 `value` 推进 |
+
+| Prop | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `value` | `number` | 必填 | 当前值 |
+| `max` | `number` | `100` | 最大值 |
+| `showValue` | `boolean` | `false` | 右侧显示百分比 |
+| `readOnly` | `boolean` | `false` | 只读展示，自动进度使用 |
+| `disabled` | `boolean` | `false` | 禁用交互并降低透明度 |
+| `onChange` | `(value: number) => void` | 无 | 手动调整回调 |
+| `aria-label` | `string` | `'进度'` | 无障碍名称 |
+
+```tsx
+<ProgressBar value={progress} showValue onChange={setProgress} />
+<ProgressBar value={autoProgress} showValue readOnly aria-label="自动进度" />
+```
+
+自动形态只负责展示，推进节奏由业务侧决定；演示站用 4 秒定时器驱动。
+
+## Switch
+
+用于设置项的即时开关，受控与非受控都支持。
+
+| Prop | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `checked` | `boolean` | 无 | 受控状态 |
+| `defaultChecked` | `boolean` | `false` | 非受控初始状态 |
+| `onCheckedChange` | `(checked: boolean) => void` | 无 | 状态变化回调 |
+| `size` | `'sm' / 'md'` | `'md'` | 尺寸 |
+| `disabled` | `boolean` | `false` | 禁用交互 |
+| `aria-label` | `string` | 无 | 开关名称 |
+
+```tsx
+<Switch
+  checked={performanceMode}
+  onCheckedChange={setPerformanceMode}
+  aria-label="性能模式"
+/>
+```
+
+使用 `role="switch"` + `aria-checked`，支持 Space / Enter 切换；选中态为深青轨道与浅灰滑块，滑块带轻微投影，不额外发光。每次切换时轨道内部有一次 360ms 的轻微明暗律动。
 
 ## 反馈组件使用规范
 
@@ -358,7 +515,7 @@ JS 入口不执行任何顶层副作用：不注入全局样式、不注册全�
 
 原因很实际：字面量 `false` 会让部分打包器把 `import 'flood-control-ui/styles/button.css'` 也视为可删除的副作用，生产构建里样式会直接消失。这里只对 CSS 保留最小例外，JS 仍然是 100% 可摇树的。
 
-构建产物内置了一项树摇检查：只导入 `Button` 时，压缩后的独立 bundle 约 **1.2 kB**（React 外置），不会包含 `LineChart` 或 `DatePicker`。
+构建产物内置了一项树摇检查：只导入 `Button` 时，压缩后的独立 bundle 约 **1.0 kB**（React 外置），不会包含 `LineChart` 或 `DatePicker`。
 
 ### 样式为什么“预打包”
 
@@ -407,7 +564,7 @@ rollup.config.mjs
 
 - **色彩**：`#00D4FF` 青色作为品牌色，画布 `#051228`、面板 `#071A38`，边框使用青色低透明度描边承载层级；成功 `#00DC78`、警告 `#FF9632`、危险 `#FF6464` 各自独立，不使用发光或渐变按钮。
 - **字体**：系统 UI 字体栈（Inter / PingFang SC / Microsoft YaHei），数字统一 `font-variant-numeric: tabular-nums`，坐标轴与读数使用等宽字体。
-- **形状**：6 / 8 / 12 / 16 四档圆角，控件高度 28 / 34 / 42，卡片 16px 圆角 + 1px 描边，弱阴影。
+- **形状**：6 / 8 / 12 / 16 四档圆角，控件高度 24 / 28 / 34 / 42，卡片 16px 圆角 + 1px 描边，弱阴影。
 - **图标**：全部为内联 SVG（箭头、日历、关闭、状态、方向等），不使用 emoji 字体图标；`check:emoji` 会在构建前扫描源码与文档。
 - **动效**：常规交互 120–180ms，`cubic-bezier(.2,.7,.3,1)`；状态框展开/收起 480–540ms。移除了扫描线、脉冲和霓虹光晕。
 - **布局**：演示站为固定侧栏 + 内容区，卡片栅格在 980px 以下折叠为单列；390px 宽度无横向溢出。
@@ -432,8 +589,8 @@ rollup.config.mjs
 
 ```
 [emoji] clean: 98 files scanned, no emoji found
-[pack] ESM + CJS exports ok (25 components)
+[pack] ESM + CJS exports ok (26 components)
 [pack] per-component CSS ok (4 files checked)
-[pack] Button-only bundle: 1.2 kB (minified, React external)
-[pack] package version 0.3.0, sideEffects ["**/*.css"]
+[pack] Button-only bundle: 1.0 kB (minified, React external)
+[pack] package version 0.3.1, sideEffects ["**/*.css"]
 ```
