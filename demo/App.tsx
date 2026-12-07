@@ -1491,7 +1491,7 @@ export function App() {
               <i />
               构建通过
             </span>
-            <span className="version-tag">v0.3.0</span>
+            <span className="version-tag">v0.4.0</span>
           </div>
         </header>
 

@@ -592,5 +592,5 @@ rollup.config.mjs
 [pack] ESM + CJS exports ok (26 components)
 [pack] per-component CSS ok (4 files checked)
 [pack] Button-only bundle: 1.0 kB (minified, React external)
-[pack] package version 0.3.1, sideEffects ["**/*.css"]
+[pack] package version 0.4.0, sideEffects ["**/*.css"]
 ```
