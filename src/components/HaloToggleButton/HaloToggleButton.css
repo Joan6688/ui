@@ -1,0 +1,94 @@
+.halo-toggle-button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--halo-button-width, 360px);
+  max-width: 100%;
+  height: var(--halo-button-height, 64px);
+  padding: 0;
+  overflow: hidden;
+  color: #000;
+  font-family: "Microsoft YaHei", Arial, sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 32px;
+  text-align: center;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 18px;
+}
+
+.halo-toggle-button__accessible {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.halo-toggle-button__layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  border-radius: inherit;
+  text-align: center;
+  transition: background-color 400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.halo-toggle-button__layer--light {
+  background-color: color-mix(in srgb, var(--halo-color) 62%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(125%);
+  backdrop-filter: blur(20px) saturate(125%);
+}
+
+.halo-toggle-button__layer--dark {
+  background-color: color-mix(
+    in srgb,
+    var(--halo-color) 58%,
+    black
+  );
+}
+
+.halo-toggle-button__label {
+  display: block;
+  max-width: min(calc(var(--halo-button-width, 360px) * 0.6667), 100%);
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rx-component-preview .halo-toggle-button__label {
+  font-weight: 600 !important;
+}
+
+.halo-toggle-button__layer--dark .halo-toggle-button__label {
+  color: var(--halo-pressed-inverse-color, #fff) !important;
+}
+
+.rx-component-preview
+  .halo-toggle-button__layer--dark
+  .halo-toggle-button__label {
+  color: var(--halo-pressed-inverse-color, #fff) !important;
+}
+
+.halo-toggle-button:hover .halo-toggle-button__layer--light {
+  background-color: color-mix(in srgb, var(--halo-color) 82%, white);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.halo-toggle-button:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 3px;
+}

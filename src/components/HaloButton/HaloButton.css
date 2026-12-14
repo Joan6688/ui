@@ -1,0 +1,134 @@
+@property --halo-ripple-radius {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+.halo-button {
+  --halo-pressed-color: color-mix(
+    in srgb,
+    var(--halo-color) 58%,
+    black
+  );
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--halo-button-width, 360px);
+  max-width: 100%;
+  height: var(--halo-button-height, 64px);
+  padding: 0 16px;
+  overflow: hidden;
+  color: #000;
+  font-family: "Microsoft YaHei", Arial, sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 32px;
+  text-align: center;
+  cursor: pointer;
+  background-color: color-mix(in srgb, var(--halo-color) 62%, transparent);
+  border: 0;
+  border-radius: 18px;
+  -webkit-backdrop-filter: blur(20px) saturate(125%);
+  backdrop-filter: blur(20px) saturate(125%);
+  transition: background-color 400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.halo-button__base,
+.halo-button__effect-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  text-align: center;
+}
+
+.halo-button__base {
+  z-index: 1;
+}
+
+.halo-button__effect {
+  --halo-ripple-radius: 0px;
+
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+.halo-button__effect-dark,
+.halo-button__effect-text {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  -webkit-mask-image: radial-gradient(
+    circle calc(var(--halo-ripple-radius-max, 600px) + 20px) at
+      var(--halo-ripple-x, 50%) var(--halo-ripple-y, 50%),
+    #000 0,
+    #000 var(--halo-ripple-radius),
+    transparent calc(var(--halo-ripple-radius) + 10px)
+  );
+  mask-image: radial-gradient(
+    circle calc(var(--halo-ripple-radius-max, 600px) + 20px) at
+      var(--halo-ripple-x, 50%) var(--halo-ripple-y, 50%),
+    #000 0,
+    #000 var(--halo-ripple-radius),
+    transparent calc(var(--halo-ripple-radius) + 10px)
+  );
+}
+
+.halo-button__effect-dark {
+  background-color: var(--halo-pressed-color);
+}
+
+.halo-button__effect-text {
+  z-index: 1;
+}
+
+.halo-button__label {
+  display: block;
+  max-width: min(calc(var(--halo-button-width, 360px) * 0.6667), 100%);
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rx-component-preview .halo-button__label {
+  font-weight: 600 !important;
+}
+
+.halo-button__effect .halo-button__label {
+  color: var(--halo-pressed-inverse-color, #fff) !important;
+}
+
+.rx-component-preview .halo-button__effect .halo-button__label {
+  color: var(--halo-pressed-inverse-color, #fff) !important;
+}
+
+.halo-button__effect.is-releasing .halo-button__effect-dark {
+  opacity: 0;
+  transition: opacity 400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.halo-button__effect.is-releasing .halo-button__label,
+.rx-component-preview
+  .halo-button__effect.is-releasing
+  .halo-button__label {
+  color: #000 !important;
+  transition: color 400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.halo-button:hover {
+  background-color: color-mix(in srgb, var(--halo-color) 82%, white);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.halo-button:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 3px;
+}

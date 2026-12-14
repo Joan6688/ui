@@ -1,20 +1,7 @@
-# Dependencies
-node_modules/
-
-# Build output
-dist/
-demo-dist/
-
-# Local QA artifacts
-.screenshots/
-
-# Logs
-*.log
-npm-debug.log*
-
-# Editors / OS
-.idea/
-*.iml
-.vscode/
+node_modules
+dist
+dist-demo
+*.local
 .DS_Store
-Thumbs.db
+*.log
+.vite
